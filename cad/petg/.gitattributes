@@ -1,0 +1,4 @@
+*.step -diff -text
+*.stl -diff -text
+out/print.csv -text whitespace=cr-at-eol
+out/R01P_3D.html -diff -text

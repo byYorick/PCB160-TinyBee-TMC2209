@@ -1,4 +1,10 @@
-# PCB160 R01. Проект для проверки
+# PCB160 R01-P. Проект для проверки
+
+**[Основание и портал R01-P](cad/petg/README.md)** · [План](PLAN_PCB160.md) · [Статус](STATUS.md)
+
+![R01-P](cad/petg/out/machine.png)
+
+## Исходная компоновка R01 для сравнения
 
 [Состояние работ](STATUS.md) · [План и навыки](PLAN_PCB160.md) · [Выбор комплектующих](bom/selection.md) · [Спецификация](bom/parts.csv) · [Предварительные габариты](cad/interfaces.md) · [Электрика](reports/controller.md)
 
