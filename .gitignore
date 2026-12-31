@@ -1,0 +1,6 @@
+/build/
+/build160/
+/cad/scene.json
+/cad/*.step
+/cad/*.png
+__pycache__/

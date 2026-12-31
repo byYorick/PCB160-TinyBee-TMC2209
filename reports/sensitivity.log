@@ -1,0 +1,8 @@
+L mm 270 first mode rpm for 5.5/6.0/6.5 mm 3197 3487 3778
+L mm 300 first mode rpm for 5.5/6.0/6.5 mm 2589 2825 3060
+L mm 330 first mode rpm for 5.5/6.0/6.5 mm 2140 2334 2529
+beam I required mm4 12945
+beam torsion J required mm4 101890
+one of two posts I required mm4 14562
+strip X a mm 18 deflection mm 0.0001
+strip Y a mm 62 deflection mm 0.004

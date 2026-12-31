@@ -1,0 +1,18 @@
+model.py 9a973e373d5ea579547a3367436874cc3bbfba7dff1802d690efbce9e14b00e7
+check.py 89f736d4e2533a8f8d01eb54cfa5055afe4838524415cfa57f9d0065d1239fea
+engraving/make.py 7d9e8f55127e8d48f0124d6a5dc57e719684c94307ed7462c01f1d76a85f6bb6
+y160 log OK (line order ignored)
+geometry log OK (line order ignored)
+engraving log OK (line order ignored)
+00_Fit_test.stl byte match
+01_Ender_base.stl byte match
+02_K1C_motor.stl byte match
+03_K1C_guard.stl byte match
+04_K1C_nut.stl byte match
+blank.dxf DXF geometry match
+pad.dxf DXF geometry match
+table.dxf DXF geometry match
+pad-engraving.dxf DXF geometry match
+sample-80x40.dxf DXF geometry match
+build160/PCB160_Y.step 90 valid solids per file. BBox, surface, volume, centroid match to 6 decimals
+engraving/pad-engraving.step 1 valid solids per file. BBox, surface, volume, centroid match to 6 decimals
