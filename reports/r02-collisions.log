@@ -1,0 +1,36 @@
+3 x 3 x 3 axis samples. Tool removed for full Z. Tool mounted dry range -6,0,20.
+Solids 280 objects 129
+AABB + exact common volume where necessary. Different relative pose tests: 523
+Overlapping positive volumes over 0.0001 mm3: 0
+Swept AABB candidates (can include intentional mating surfaces):
+04_Nut_bracket / T8x2
+Bit_shank / Board_clamps
+Bit_shank / Clamp_screws
+Bit_shank / FR4_blank
+Bit_shank / POM_spoilboard
+Bit_shank / Pins
+Board_clamps / V_tip
+Brass_nut / T8x2
+Clamp_screws / V_tip
+FR4_blank / V_tip
+MGN12H / Rail_0
+MGN12H / Rail_1
+MGN12H / Rail_screws_0
+MGN12H / Rail_screws_1
+Nut_screws / T8x2
+POM_spoilboard / V_tip
+Pins / V_tip
+X_bearing_202_-39.5 / X_guide_202
+X_bearing_202_-39.5 / X_heads_202
+X_bearing_202_39.5 / X_guide_202
+X_bearing_202_39.5 / X_heads_202
+X_bearing_242_-39.5 / X_guide_242
+X_bearing_242_-39.5 / X_heads_242
+X_bearing_242_39.5 / X_guide_242
+X_bearing_242_39.5 / X_heads_242
+X_nut / X_screw
+X_nut_housing / X_screw
+Z_bearings_-35 / Z_rods
+Z_bearings_35 / Z_rods
+Z_nut / Z_screw
+Negative control OK: rejected Z=-20 with tool fitted.

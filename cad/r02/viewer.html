@@ -1,0 +1,105 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB160 / 3D-модель</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f3;color:#162f3a;font:14px Arial,sans-serif;--teal:#006e6c;--line:#dbe4e5}button,input{font:inherit;accent-color:var(--teal);cursor:pointer}button{color:inherit;background:white;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:8px 13px;font-weight:600}button:hover{border-color:var(--teal)}button.on{color:#fff;background:var(--teal);border-color:var(--teal)}
+header,.row,nav{display:flex;align-items:center;gap:10px}header{height:70px;background:white;border-bottom:1px solid var(--line);padding:0 26px}header strong{font-size:23px;letter-spacing:-1px}header svg{width:34px;height:34px}header small{font:12px monospace;color:#58727a;letter-spacing:1px;margin-left:6px}header span{margin-left:auto;color:#8a5316;background:#fff4e3;border-radius:5px;padding:6px 10px;font-size:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 306px;min-height:600px;height:calc(100dvh - 70px)}
+section{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,#f9fbfc 3%,#dfE8eb 100%)}#stage{position:absolute;inset:0;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}canvas{display:block}
+nav{position:absolute;top:19px;left:21px;flex-wrap:wrap;gap:4px}nav button{font-size:13px}#zoom{position:absolute;bottom:22px;right:20px;display:flex;flex-direction:column;gap:5px}#zoom button{font:22px Arial;width:40px;padding:4px}.hint{position:absolute;left:24px;bottom:22px;color:#425b65;font-size:12px;line-height:1.6;pointer-events:none}.hint b{font-size:13px}
+aside{border-left:1px solid var(--line);background:#fff;padding:23px;overflow:auto}h2{font-size:17px;letter-spacing:-.3px;margin:0}h3{font-size:11px;color:#607781;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 15px}.row{justify-content:space-between}hr{border:none;border-top:1px solid var(--line);margin:21px 0}.axis{display:grid;grid-template-columns:22px 1fr 47px;gap:7px;margin:15px 0;align-items:center}.axis b{font:600 14px monospace}.axis output{font:14px monospace;text-align:right}.axis input{width:100%;margin:0}label.row{margin:14px 0;cursor:pointer}input[type=checkbox]{height:18px;width:18px;margin:0}p{font-size:12.5px;color:#4e6974;line-height:1.55;margin:10px 0}#play{width:100%;min-height:40px;background:#006e6c;color:white;border:0;margin-top:5px}#play:disabled{background:#cdd7d9;color:#4d636c;cursor:default}#reset{font-size:12px;min-height:30px;padding:6px 10px}.metric{margin:10px 0;font-size:13px}.metric b{font-weight:500;color:#526b74}.metric span{font-family:monospace}#warn{padding:11px;background:#f2f7f7;border-radius:7px}.red{color:#ba5343}.green{color:#148573}.blue{color:#3874b7}
+@media(max-width:760px){main{display:block;height:auto}section{height:56dvh;min-height:330px}aside{padding:19px 23px;border:0}header{height:55px;padding:0 14px}header span{font-size:11px}header strong{font-size:19px}header small{font-size:10px;margin:0}nav{left:10px;top:10px;right:10px}nav button{font-size:12px;padding:5px 8px;min-height:30px}.hint{bottom:9px;left:12px;font-size:11px}.hint b{font-size:12px}#zoom{bottom:10px;right:10px}#zoom button{width:34px;min-height:31px}.axis{margin:18px 0}}
+</style>
+<header><svg viewBox="0 0 40 40" fill="none" stroke="#057c77" stroke-width="3"><rect x="2" y="2" width="36" height="36" rx="8"/><path d="M9 28V12H31V28M20 12V24M14 29H26"/><circle cx="20" cy="18" r="3" fill="#057c77"/></svg><strong>PCB160</strong><small>R02 / 3D</small><span>Проект для проверки</span></header>
+<main><section><div id="stage"></div><nav id="views"><button class="on">Общий</button><button>Спереди</button><button>Сбоку</button><button>Сверху</button><button>Шпиндель</button></nav>
+<div id="zoom"><button aria-label="Приблизить" id="plus">+</button><button aria-label="Отдалить" id="minus">−</button></div><div class="hint"><b id="mode">Механика</b><br>Вращение перетаскиванием · Масштаб колесом или щипком</div></section>
+<aside><div class="row"><h2>Положение осей</h2><button id="reset">Сбросить</button></div>
+<p>Смещение от центра хода, мм</p>
+<label class="axis"><b class="red">X</b><input id="x" type="range" min="-90" max="90" value="0"><output></output></label>
+<label class="axis"><b class="green">Y</b><input id="y" type="range" min="-90" max="90" value="0"><output></output></label>
+<label class="axis"><b class="blue">Z</b><input id="z" type="range" min="-6" max="20" value="0"><output></output></label>
+<button id="play">▷　Показать движение</button>
+<p id="warn"></p><hr><h3>Видимость узлов</h3>
+<label class="row">Установить фрезу<input type="checkbox" id="tool" checked></label>
+<label class="row">Показать кожух<input type="checkbox" id="guard"></label>
+<label class="row">Разнести узлы<input type="checkbox" id="explode"></label>
+<hr><h3>Размеры модели · мм</h3>
+<div class="row metric"><b>Готовая плата</b><span>160 × 160</span></div>
+<div class="row metric"><b>Ходы X / Y / Z</b><span>180 / 180 / 40</span></div>
+<div class="row metric"><b>Габарит</b><span id="dims"></span></div>
+<p>Y перемещает стол. Плюс направлен к двигателю. Демонстрация не управляет станком.</p></aside></main>
+<script>/* THREEJS */</script>
+<script>
+const [palette,parts]=/* MESHES */;
+const $=id=>document.getElementById(id),T=THREE,host=$('stage'),inputs=['x','y','z'].map($),guard=$('guard'),explode=$('explode'),tool=$('tool'),play=$('play');
+let renderer;
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){host.innerHTML='<p style="padding:100px 30px">Включите WebGL в браузере или откройте изображения из папки out.</p>';throw e}
+host.appendChild(renderer.domElement);renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,6000);
+camera.up.set(0,0,1);
+const groups={},meshes={},materials={};
+for(const [k,c] of Object.entries(palette))materials[k]=new T.MeshStandardMaterial({color:'#'+c,metalness:['steel','brass','al','rail','copper','gold'].includes(k)?.32:.08,roughness:.52,transparent:k=='glass',opacity:k=='glass'?.16:1,depthWrite:k!='glass',side:T.DoubleSide});
+for(const [n,c,g,v,f] of parts){
+ if(!groups[g])scene.add(groups[g]=new T.Group());
+ const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));geom.setIndex(f.flat());geom.computeVertexNormals();
+ const mesh=new T.Mesh(geom,materials[c]);mesh.name=n;groups[g].add(mesh);meshes[n]=mesh;
+}
+parts.length=0;
+const hemi=new T.HemisphereLight(0xf3faff,0xe1ebed,1.53);hemi.position.set(0,0,1);scene.add(hemi);
+for(const [x,y,z,intensity,col] of [[-460,-550,820,2.2,0xfff8ef],[360,540,460,1.9,0xf2f9ff],[420,-370,180,.84,0xe1eeff]]){
+ let lamp=new T.DirectionalLight(col,intensity);lamp.position.set(x,y,z);scene.add(lamp);
+}
+const texCanvas=document.createElement('canvas');texCanvas.width=texCanvas.height=256;
+const ct=texCanvas.getContext('2d'),grad=ct.createRadialGradient(128,128,20,128,128,127);grad.addColorStop(0,'rgba(22,48,59,.33)');grad.addColorStop(.66,'rgba(22,48,59,.18)');grad.addColorStop(1,'rgba(22,48,59,0)');ct.fillStyle=grad;ct.fillRect(0,0,256,256);
+const shadow=new T.Mesh(new T.PlaneGeometry(700,700),new T.MeshBasicMaterial({map:new T.CanvasTexture(texCanvas),transparent:true,depthWrite:false}));shadow.position.z=-44;scene.add(shadow);
+let cam=0,az=.54,el=.43,scale=1,run=false,start=0;
+const btns=Array.from($('views').children),angles=[[.54,.43],[0,0],[Math.PI/2,0],[0,Math.PI/2-.001],[-.54,.30]];
+function preset(i){cam=i;[az,el]=angles[i];scale=1;btns.forEach((b,j)=>b.classList.toggle('on',i===j));draw()}
+btns.forEach((b,i)=>b.onclick=()=>preset(i));
+function resize(){renderer.setSize(host.clientWidth,host.clientHeight);draw()}
+function draw(){
+ const [x,y,z]=inputs.map(i=>Number(i.value)),ex=explode.checked,gu=guard.checked,bit=tool.checked;
+ inputs.forEach(i=>{i.nextElementSibling.value=(Number(i.value)>0?'+':'')+i.value;i.disabled=ex});
+ groups.door.visible=groups.shell.visible=gu;
+ shadow.scale.setScalar(gu?1.54:1);
+ meshes.V_tip.visible=meshes.Bit_shank.visible=bit;
+ groups.x.position.set(x,ex?-185:0,ex?115:0);
+ groups.z.position.set(x,ex?-365:0,z+(ex?115:0));
+ groups.table.position.set(0,ex?-100:y,0);groups.stock.position.set(0,ex?-100:y,ex?62:0);
+ $('mode').textContent=ex?'Разнесённые узлы':gu?'Механика в кожухе':'Механика';
+ $('dims').textContent=gu?'730 × 642 × 546':'509 × 440 × 434,5';
+ $('warn').textContent=ex?'Условное разнесение для осмотра узлов.':bit?'Фреза над медью на '+(13.4+z).toFixed(1).replace('.',',')+' мм. В этом режиме нижний предел Z установлен на −6 мм для обхода прижимов.':'Фреза снята. Доступен полный ход Z от −20 до +20 мм.';
+ const aspect=host.clientWidth/host.clientHeight,focus=cam==4;
+ const target=focus?new T.Vector3(x,ex?-365:0,z+176+(ex?115:0)):new T.Vector3(gu?60:ex?0:15,ex?-85:0,gu?213:ex?220:148);
+ const size=focus?325:gu?1180:ex?1000:745;
+ const width=Math.max(size,size*aspect*.93)*scale;
+ camera.left=-width/2;camera.right=width/2;camera.top=width/2/aspect;camera.bottom=-camera.top;camera.updateProjectionMatrix();
+ camera.position.set(Math.sin(az)*Math.cos(el),-Math.cos(az)*Math.cos(el),Math.sin(el)).multiplyScalar(2200).add(target);camera.lookAt(target);
+ renderer.render(scene,camera);
+}
+function stop(){run=false;play.textContent='▷　Показать движение'}
+function animate(t){
+ if(!run)return;
+ const q=(t-start)/1000;
+ const vals=[88*Math.sin(q*.62),84*Math.sin(q*.93),tool.checked?7-13*Math.cos(q*1.24):20*Math.sin(q*1.24)];
+ inputs.forEach((i,j)=>i.value=Math.round(vals[j]));draw();requestAnimationFrame(animate);
+}
+play.onclick=()=>{if(run){stop();return}run=true;play.textContent='Ⅱ　Пауза';start=performance.now();requestAnimationFrame(animate)};
+inputs.forEach(i=>i.oninput=()=>{stop();draw()});
+tool.onchange=()=>{stop();$('z').min=tool.checked?-6:-20;draw()};
+function toggle(item){stop();if(item.checked){(item===guard?explode:guard).checked=false;inputs.forEach(i=>i.value=0)}play.disabled=explode.checked;preset(0)}
+guard.onchange=()=>toggle(guard);explode.onchange=()=>toggle(explode);
+$('reset').onclick=()=>{stop();guard.checked=explode.checked=false;tool.checked=true;$('z').min=-6;inputs.forEach(i=>i.value=0);play.disabled=false;preset(0)};
+function zoom(k){scale=Math.max(.22,Math.min(3,scale*k));draw()}
+$('plus').onclick=()=>zoom(.81);$('minus').onclick=()=>zoom(1.22);
+host.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))};
+const ptr=new Map(),dist=()=>{let [a,b]=ptr.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))};
+host.onpointerdown=e=>{host.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY])};
+host.onpointerup=host.onpointercancel=e=>ptr.delete(e.pointerId);
+host.onpointermove=e=>{
+ let p=ptr.get(e.pointerId);if(!p)return;
+ const d=ptr.size==2?dist():0;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(d){zoom(d/dist());return}
+ az-=(e.clientX-p[0])*.009;el=Math.max(-1.48,Math.min(1.55,el+(e.clientY-p[1])*.009));btns.forEach(b=>b.classList.remove('on'));draw()
+};
+window.addEventListener('resize',resize);resize();
+</script></html>

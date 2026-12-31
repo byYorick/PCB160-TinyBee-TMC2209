@@ -4,3 +4,4 @@
 /cad/*.step
 /cad/*.png
 __pycache__/
+/cad/r02/out/

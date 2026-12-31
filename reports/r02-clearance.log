@@ -1,0 +1,7 @@
+Nominal XY only, mm. Blank centred, finished board 160 x 160. No allowance or runout.
+Nearest |X|: {'Round_hole': 83.475, 'Slot': 83.15, 'Pins': 83.5, 'Board_clamps': 86.5}
+Cutting diameter, centre offset |X|, remaining gap (negative means overlap with opening):
+1.0 80.5 {'Round_hole': 2.475, 'Slot': 2.15, 'Pins': 2.5, 'Board_clamps': 5.5}
+1.5 80.75 {'Round_hole': 1.975, 'Slot': 1.65, 'Pins': 2.0, 'Board_clamps': 5.0}
+2.0 81.0 {'Round_hole': 1.475, 'Slot': 1.15, 'Pins': 1.5, 'Board_clamps': 4.5}
+3.175 81.5875 {'Round_hole': 0.3, 'Slot': -0.025, 'Pins': 0.325, 'Board_clamps': 3.325}
