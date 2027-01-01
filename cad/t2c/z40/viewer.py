@@ -1,0 +1,33 @@
+"""Generate self-contained interactive viewer. Internal vertex origin shifted to Z=100 mm."""
+import json, gzip, base64, io
+from pathlib import Path
+import gzip
+import numpy as np
+from PIL import Image
+D=Path(__file__).resolve().parent
+O=D/'out'
+raw=bytearray();runs=[]
+def add(group,mob,vs,fs,color):
+    v=np.array(vs)[np.array(fs)].astype(float)
+    normals=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0])
+    normals/=np.maximum(np.linalg.norm(normals,axis=1,keepdims=True),1e-10)
+    p=np.empty((len(v),3,9),'<i2')
+    q=np.rint((v-[0,0,100])*100)
+    assert np.abs(q).max()<32768
+    p[:,:,:3]=q
+    p[:,:,3:6]=np.rint(normals[:,None]*10000)
+    p[:,:,6:]=list(bytes.fromhex(color[1:]))
+    bounds=np.array([q.min(axis=(0,1)),q.max(axis=(0,1))])/100
+    if group=='tool':bounds[0,2]=-0.0
+    runs.append([group,mob,len(raw)//18,len(p)*3,bounds.tolist()])
+    raw.extend(p.tobytes())
+palette,parts=json.loads((O/'mesh.json').read_text())
+for name,m,g,mob,vs,fs in parts:add('tool' if name=='tool' else g,mob,vs,fs,palette[m])
+pal,full=json.loads(gzip.decompress((D/'open_scene.json.gz').read_bytes()))
+for name,m,g,vs,fs in full:
+    if g!='XZ' or name.startswith('X_block'):add('machine',False,vs,fs,pal[m])
+buf=io.BytesIO()
+pic=Image.open(O/'z.png').convert('RGB');pic.thumbnail((820,1120));pic.save(buf,format='JPEG',quality=90)
+s=(D/'viewer.html').read_text().replace('POSTER',base64.b64encode(buf.getvalue()).decode())
+s=s.replace('MESHDATA',base64.b64encode(gzip.compress(raw,compresslevel=5,mtime=0)).decode())
+(O/'PCB160-Z40.html').write_text(s.replace('RUNDATA',json.dumps(runs)))

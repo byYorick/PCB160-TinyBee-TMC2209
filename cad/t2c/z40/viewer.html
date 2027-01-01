@@ -1,0 +1,139 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB160 · Ось Z · 40 мм</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a3e;background:radial-gradient(ellipse at 42% 33%,#fff,#e4edec);font:15px system-ui;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,footer{display:flex;justify-content:space-between;align-items:center;padding:20px 3.2vw;gap:12px;flex-wrap:wrap}
+b{font-size:23px;letter-spacing:-.04em}small{font-size:12px;letter-spacing:.11em;color:#527276;font-weight:600;margin-left:12px}
+nav{display:flex;align-items:center;gap:3px;padding:4px;background:#ffffffd9;border:1px solid #d3e2e0;border-radius:16px}
+button{border:0;font:inherit;background:transparent;color:inherit;padding:10px 15px;cursor:pointer;border-radius:12px;white-space:nowrap}button:hover{background:#e2eeee}button[aria-pressed=true]{background:#086f6b;color:white}
+main{flex:1;position:relative;min-height:0}canvas{width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#note{text-align:center;margin:0 12px;font-size:15px;font-weight:500;min-height:1.55em}
+footer{color:#476569;font-size:14px}footer button{padding:9px 13px}#fallback{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+@media(max-width:850px){header,footer{flex-direction:column;padding:12px 4px;gap:8px}button,footer button{font-size:13px;padding:9px 10px}#note{font-size:14px}footer{font-size:12px}nav{gap:0}b{font-size:19px}}
+@media(max-width:385px){button,footer button{padding:9px 6px;font-size:12px}}
+@media(max-height:490px){header,footer{flex-direction:row;justify-content:center;padding:3px}footer span,header div{display:none}button,footer button{padding:6px 9px}#note{font-size:12px}}
+#focus{margin:0 auto 5px;padding:2px;background:#d6e6e5;border:0}
+#focus button{padding:7px 14px;font-size:13px}
+#focus button[aria-pressed=true]{color:#145853;background:white}
+[hidden]{display:none!important}
+@media(max-height:490px){#focus button{padding:3px 8px}#focus{margin-bottom:0}}
+
+#panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 26px;width:min(760px,94%);margin:7px auto 0;padding:12px 20px;background:#ffffffc9;border:1px solid #d4dfdd;border-radius:16px}
+#panel label{display:flex;align-items:center;gap:12px;font-size:14px}
+input{width:100%;min-width:45px;accent-color:#087870;cursor:pointer}
+output{white-space:nowrap;min-width:51px;font-variant-numeric:tabular-nums;font-weight:600}
+#panel label span{white-space:nowrap}
+#status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:600}
+#status button{padding:6px 12px;color:#0a655f;background:#e6f4f1;font-weight:500}
+#note{font-size:14px}
+#msg{color:#08665d}
+#msg.warn{color:#ae3e18}
+@media(max-width:650px){#panel{display:flex;flex-direction:column;gap:6px;padding:8px 13px}#panel label span{min-width:67px}#status{font-size:13px;justify-content:center}#note{font-size:13px}footer{padding-top:8px}#status button{font-size:12px}#panel label{font-size:13px}footer span{display:none}}
+@media(max-height:500px){#panel{display:grid;grid-template-columns:1fr 1fr;padding:3px 14px;gap:2px 18px}#note{display:none}#panel label{font-size:12px}}
+</style>
+<header><div><b>PCB160</b><small>R01 M8　/　ОСЬ Z</small></div>
+<nav id="modes"><button aria-pressed="true">Узел Z</button><button>Привод</button><button>Разборка</button><button>Станок</button></nav></header>
+<main><canvas aria-label="Ось Z в трёхмерном виде"></canvas><img id="fallback" alt="Ось Z" src="data:image/jpeg;base64,POSTER"></main>
+<p id="note">Загрузка модели…</p>
+<div id="panel">
+<label><span>Ход Z</span><input id="pos" type="range" min="-20" max="20" value="0" step=".1"><output id="q"></output></label>
+<label><span>Вылет</span><input id="stick" type="range" min="12" max="22" value="16" step=".5"><output id="l"></output></label>
+<div id="status"><span id="msg"></span><div><button id="touch">Касание</button> <button id="lift">Поднять на 5 мм от меди</button></div></div></div>
+<footer><span>Поворот пальцем или мышью · Масштаб двумя пальцами</span><nav><button id="minus" aria-label="Уменьшить">−</button><button id="front">Спереди</button><button id="right">Справа</button><button id="top">Сверху</button><button id="reset">Сброс</button><button id="plus" aria-label="Увеличить">+</button></nav></footer>
+<script>
+const $=s=>document.querySelector(s), note=$('#note'),canvas=$('canvas'), gl=canvas.getContext('webgl',{antialias:true});
+async function start(){
+const prog=gl.createProgram();
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`
+attribute vec3 p,n,c;
+uniform vec3 u,v,w,scale,shift;
+uniform float style,toolscale;
+varying vec4 col;
+void main(){
+ vec3 q=p*.01; q.z=22.+(q.z-22.)*toolscale; q+=shift;
+ gl_Position=vec4(vec3(dot(q,u),dot(q,v),-dot(q,w))*scale,1.);
+ vec3 N=normalize(n);
+ float a=max(0.,dot(N,normalize(.6*u+v+w)));
+ float b=max(0.,dot(N,normalize(-u+v*.28+w*.35)));
+ float f=.52+.54*a+.34*b+.13*N.z;
+ vec3 rgb=c/255.*f+.10*pow(max(0.,dot(N,normalize(v+w*2.))),16.);
+ if(style>7.)rgb=vec3(1.,.51,.045)*f;
+ else if(style>5.)rgb=vec3(.08,.47,.86)*f;
+ col=vec4(rgb,style<0.?.17:1.);
+}`);
+shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec4 col;void main(){gl_FragColor=col;}');
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+const runs=RUNDATA, raw=atob("MESHDATA"), packed=new Uint8Array(raw.length);
+for(let i=0;i<raw.length;i++)packed[i]=raw.charCodeAt(i);
+const buf=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+['p','n','c'].forEach((nm,i)=>{let a=gl.getAttribLocation(prog,nm);gl.vertexAttribPointer(a,3,gl.SHORT,false,18,6*i);gl.enableVertexAttribArray(a)});
+
+let mode=0,yaw,pitch,zoom;
+const loc=x=>gl.getUniformLocation(prog,x),set=(n,x,y,z)=>gl.uniform3f(loc(n),x,y,z);
+const views=[[.55,.29],[.14,.20],[1.16,.19],[.45,.42]];
+const msg=['Хомут Ø52 · ER11 · Положение отсчитывается от середины хода','Синим показаны каретки, золотистым — гайка Tr8×2. Передняя плита скрыта.','Слева направо — хомут, шпиндель, ползун, винт, рельсы и плита X','Положение в центре поля 160 × 160 мм · Медь на высоте 92,6 мм'];
+const shifts={back:[215,0],bars:[138,0],rails:[88,0],trucks:[37,0],nut:[-38,0],drive:[0,12],bridge:[0,28],motor:[0,48],slide:[-85,0],saddle:[-144,0],spindle:[-205,0],cap:[-280,0]};
+const ru=x=>x.toFixed(1).replace('.',',');
+function draw(){
+ const r=Math.min(2,devicePixelRatio||1),x=Math.max(1,Math.round(canvas.clientWidth*r)),y=Math.max(1,Math.round(canvas.clientHeight*r));
+ if(x!=canvas.width||y!=canvas.height){canvas.width=x;canvas.height=y}
+ gl.viewport(0,0,x,y);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let a=Math.sin(yaw),b=Math.cos(yaw),c=Math.sin(pitch),d=Math.cos(pitch);
+ set('u',b,a,0);set('v',-a*c,b*c,d);set('w',a*d,-b*d,c);
+ const q=Number($('#pos').value), stick=Number($('#stick').value),delta=Number((122+q-stick-92.6).toFixed(2));
+ $('#q').textContent=ru(q)+' мм';$('#l').textContent=ru(stick)+' мм';
+ let warn=delta<0;
+ $('#msg').classList.toggle('warn',warn);
+ $('#msg').textContent=delta===0?'Касание верхней меди':delta>0?'Над медью на '+ru(delta)+' мм':delta<=-11.6?'Стол! Ниже меди на '+ru(-delta)+' мм':delta<-1.6?'В подложке на '+ru(-delta-1.6)+' мм':'В плате на '+ru(-delta)+' мм';
+ const selected=[];
+ let lo=Infinity,hi=-Infinity,down=Infinity,up=-Infinity;
+ function corners(bounds,offset){
+   for(let i of [0,1])for(let j of [0,1])for(let k of [0,1]){
+    let X=bounds[i][0]+offset[0],Y=bounds[j][1]+offset[1],Z=bounds[k][2]+offset[2];
+    let x=b*X+a*Y,y=-a*c*X+b*c*Y+d*Z;
+    lo=Math.min(lo,x);hi=Math.max(hi,x);down=Math.min(down,y);up=Math.max(up,y);
+   }
+ }
+ for(const [g,mov,off,count,bbox] of runs){
+   if(g==='machine' && mode!==3)continue;
+   if(mode===1 && ['spindle','cap','saddle','slide','tool'].includes(g))continue;
+   const [dy,dz]=mode===2?(shifts[g==='tool'?'spindle':g]||[0,0]):[0,0];
+   const offset=[0,dy,dz+(mov?q:0)];
+   selected.push([off,count,offset,g]);
+   corners(bbox,[0,dy,dz+(mov?-20:0)]);
+   if(mov)corners(bbox,[0,dy,dz+20]);
+ }
+ const s=Math.min(x/(hi-lo),y/(up-down))*zoom*1.89;
+ set('scale',s/x,s/y,.00118);
+ const midX=(hi+lo)/2,midY=(up+down)/2;
+ for(let [off,count,[i,j,h],g] of selected){
+   set('shift',i-b*midX+a*c*midY,j-a*midX-b*c*midY,h-d*midY);
+   gl.uniform1f(loc('style'),g==='tool'&&warn?8:0);
+   gl.uniform1f(loc('toolscale'),g==='tool'?stick/16:1);
+   gl.drawArrays(gl.TRIANGLES,off,count);
+ }
+}
+function reset(){[yaw,pitch]=views[mode]; zoom=1; note.textContent=msg[mode];draw()}
+const btns=[...document.querySelectorAll('#modes button')];
+btns.forEach((b,i)=>b.onclick=()=>{mode=i;btns.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));reset()});
+$('#pos').oninput=$('#stick').oninput=draw;
+$('#touch').onclick=()=>{$('#pos').value=+$('#stick').value-29.4;draw()};
+$('#lift').onclick=()=>{$('#pos').value=+$('#stick').value-24.4;draw()};
+let pts=new Map();const clamp=z=>Math.min(5,Math.max(.4,z));
+function dist(){const [a,b]=pts.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+canvas.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!pts.has(e.pointerId))return;let p=pts.get(e.pointerId),d=pts.size==2?dist():0;pts.set(e.pointerId,[e.clientX,e.clientY]);if(d)zoom=clamp(zoom*dist()/d);else{yaw-=(e.clientX-p[0])*.008;pitch=Math.max(-1.57,Math.min(1.57,pitch+(e.clientY-p[1])*.008))}draw()};
+canvas.onpointercancel=canvas.onpointerup=e=>pts.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001));draw()};
+$('#front').onclick=()=>{yaw=0;pitch=0;zoom=1;draw()};
+$('#right').onclick=()=>{yaw=Math.PI/2;pitch=0;zoom=1;draw()};
+$('#top').onclick=()=>{yaw=0;pitch=Math.PI/2;zoom=1;draw()};
+$('#plus').onclick=()=>{zoom=clamp(zoom*1.2);draw()};
+$('#minus').onclick=()=>{zoom=clamp(zoom/1.2);draw()};
+$('#reset').onclick=reset;new ResizeObserver(draw).observe(canvas);window.onresize=draw;reset();$('#fallback').hidden=true
+}
+start().catch(e=>{console.warn(e);note.textContent='Для вращения модели откройте файл в современном браузере с WebGL.';document.querySelectorAll('nav,#panel').forEach(n=>n.hidden=true)})
+</script></html>

@@ -1,0 +1,6 @@
+q limit 20 rail reserve 18.8 nut to stop 4 collet to copper 9.4
+q limit 22 rail reserve 16.8 nut to stop 2 collet to copper 7.4
+q limit 24 rail reserve 14.8 nut to stop 0 collet to copper 5.4
+Pins X gap in field for cutter Ø3.175: 1.9125
+M4_pad X gap in field for cutter Ø3.175: 9.9125
+Z sensed nominal offset 71-49=22; verify magnetic hysteresis and braking physically.

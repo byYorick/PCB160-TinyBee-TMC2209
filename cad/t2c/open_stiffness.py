@@ -189,7 +189,7 @@ def study(file,step,mode):
         return dict(tool10_um=(c*1e4).tolist(),gravity_um=(static*1000).tolist(),
                     combined_um=(d@q*1000).tolist(),right_N=(seat@q)[:3].tolist())
     output=dict(step=step,mode=mode,elements=nelem,nodes=len(nodes),err=residual,
-                solid_cm3=round(vol,1),
+                solid_cm3=round(vol,1), compliance=compliance.tolist(),
                 center=case(0),edge=case(90),left=case(-90))
     # Seat forces/moments for an envelope of force polarities and tool positions.
     samples=[]
