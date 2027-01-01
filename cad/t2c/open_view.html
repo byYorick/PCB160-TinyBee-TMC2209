@@ -1,0 +1,139 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB160 · R01 M8 · Открытая рама</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a3e;background:radial-gradient(ellipse at 42% 33%,#fff,#e4edec);font:15px system-ui;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,footer{display:flex;justify-content:space-between;align-items:center;padding:20px 3.2vw;gap:12px;flex-wrap:wrap}
+b{font-size:23px;letter-spacing:-.04em}small{font-size:12px;letter-spacing:.11em;color:#527276;font-weight:600;margin-left:12px}
+nav{display:flex;align-items:center;gap:3px;padding:4px;background:#ffffffd9;border:1px solid #d3e2e0;border-radius:16px}
+button{border:0;font:inherit;background:transparent;color:inherit;padding:10px 15px;cursor:pointer;border-radius:12px;white-space:nowrap}button:hover{background:#e2eeee}button[aria-pressed=true]{background:#086f6b;color:white}
+main{flex:1;position:relative;min-height:0}canvas{width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#note{text-align:center;margin:0 12px;font-size:15px;font-weight:500;min-height:1.55em}
+footer{color:#476569;font-size:14px}footer button{padding:9px 13px}#fallback{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+@media(max-width:850px){header,footer{flex-direction:column;padding:12px 4px;gap:8px}button,footer button{font-size:13px;padding:9px 10px}#note{font-size:14px}footer{font-size:12px}nav{gap:0}b{font-size:19px}}
+@media(max-width:385px){button,footer button{padding:9px 6px;font-size:12px}}
+@media(max-height:490px){header,footer{flex-direction:row;justify-content:center;padding:3px}footer span,header div{display:none}button,footer button{padding:6px 9px}#note{font-size:12px}}
+#focus{margin:0 auto 5px;padding:2px;background:#d6e6e5;border:0}
+#focus button{padding:7px 14px;font-size:13px}
+#focus button[aria-pressed=true]{color:#145853;background:white}
+[hidden]{display:none!important}
+@media(max-height:490px){#focus button{padding:3px 8px}#focus{margin-bottom:0}}
+</style>
+<header><div><b>PCB160</b><small>R01 M8　/　PETG</small></div>
+<nav id="modes"><button data-mode="1" aria-pressed="true">Станок</button><button data-mode="2">Рама</button><button data-mode="3">Было</button><button data-mode="0">Детали</button><button data-mode="4">Стяжки</button></nav></header>
+<nav id="focus" hidden><button aria-pressed="true">Все детали</button><button>Стойка</button><button>Основание</button></nav>
+<main><canvas aria-label="Интерактивная модель станка"></canvas><img id="fallback" alt="Рама R01 M8" src="data:image/jpeg;base64,POSTER"></main>
+<p id="note">Загрузка модели…</p>
+<footer><span>Поворот пальцем или мышью · Масштаб двумя пальцами</span><nav><button id="minus" aria-label="Уменьшить">−</button><button id="front">Спереди</button><button id="right">Справа</button><button id="top">Сверху</button><button id="reset">Сброс</button><button id="plus" aria-label="Увеличить">+</button></nav></footer>
+<script>
+const $=s=>document.querySelector(s), note=$('#note'),canvas=$('canvas'), gl=canvas.getContext('webgl',{antialias:true});
+async function start(){
+const prog=gl.createProgram();
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`
+attribute vec3 p,n,c;
+uniform vec3 u,v,w,scale,shift;
+uniform float style;
+varying vec4 col;
+void main(){
+ vec3 q=p*.01+shift;
+ gl_Position=vec4(vec3(dot(q,u),dot(q,v),-dot(q,w))*scale,1.);
+ vec3 N=normalize(n);
+ float a=max(0.,dot(N,normalize(.6*u+v+w)));
+ float b=max(0.,dot(N,normalize(-u+v*.28+w*.35)));
+ float f=.52+.54*a+.34*b+.13*N.z;
+ vec3 rgb=c/255.*f+.10*pow(max(0.,dot(N,normalize(v+w*2.))),16.);
+ if(style>7.)rgb=vec3(1.,.51,.045)*f;
+ else if(style>5.)rgb=vec3(.08,.47,.86)*f;
+ col=vec4(rgb,style<0.?.17:1.);
+}`);
+shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec4 col;void main(){gl_FragColor=col;}');
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
+const runs=RUNDATA, raw=atob("MESHDATA"), packed=new Uint8Array(raw.length);
+for(let i=0;i<raw.length;i++)packed[i]=raw.charCodeAt(i);
+const buf=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+['p','n','c'].forEach((nm,i)=>{let a=gl.getAttribLocation(prog,nm);gl.vertexAttribPointer(a,3,gl.SHORT,false,18,6*i);gl.enableVertexAttribArray(a)});
+let mode=1,target=0,yaw,pitch,zoom;
+const loc=x=>gl.getUniformLocation(prog,x),set=(n,x,y,z)=>gl.uniform3f(loc(n),x,y,z);
+const views=[[.57,.58],[.45,.42],[.94,.39],[.94,.39],[.53,.39]];
+const msg=['Три печатные детали · Около 2,32 кг PETG','Рабочее поле 160 × 160 мм · Показана компоновка узлов R01','Усиленная рама · Три сквозных окна и встречный раскос','Исходная R01 M8 · Для сравнения нажмите «Рама»','Оранжевые шпильки М8 проходят насквозь. Синим показан крепёж М6.'];
+function draw(){
+ const r=Math.min(2,devicePixelRatio||1),x=Math.max(1,Math.round(canvas.clientWidth*r)),y=Math.max(1,Math.round(canvas.clientHeight*r));
+ if(x!=canvas.width||y!=canvas.height){canvas.width=x;canvas.height=y}
+ gl.viewport(0,0,x,y);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let a=Math.sin(yaw),b=Math.cos(yaw),c=Math.sin(pitch),d=Math.cos(pitch);
+ set('u',b,a,0);set('v',-a*c,b*c,d);set('w',a*d,-b*d,c);
+ const select=mode===0?target:0;
+ const shifts={Base:[0,-56,0],Right:[96,46,0],Left:[-92,0,0]};
+ function offset(k){return mode===0&&!select?shifts[k]:[0,0,0]}
+ const env={
+  Base:[[-140,-140,-130],[140,140,-84]],
+  Left:[[-202,-140,-130],[-134,140,165]],
+  Right:[[134,-140,-130],[202,140,165]]
+ };
+ let boxes=select===1?['Right']:select===2?['Base']:['Base','Left','Right'];
+ let lo=Infinity,hi=-Infinity,down=Infinity,up=-Infinity;
+ function corners(bounds,offset){
+   for(let i of [0,1])for(let j of [0,1])for(let k of [0,1]){
+    let X=bounds[i][0]+offset[0],Y=bounds[j][1]+offset[1],Z=bounds[k][2]+offset[2];
+    let x=b*X+a*Y,y=-a*c*X+b*c*Y+d*Z;
+    lo=Math.min(lo,x);hi=Math.max(hi,x);down=Math.min(down,y);up=Math.max(up,y);
+   }
+ }
+ for(let k of boxes)corners(env[k],offset(k));
+ if(mode===1)corners([[-55,-35,16],[55,85,300]],[0,0,0]);
+ if([1,2,3,4].includes(mode))corners([[-215,-140,-152],[215,140,-80]],[0,0,0]);
+ const s=Math.min(x/(hi-lo),y/(up-down))*zoom*1.82;
+ set('scale',s/x,s/y,.0012);
+ const midX=(hi+lo)/2,midY=(up+down)/2;
+ function part(k,style=0){
+  if(select===1&&k!='Right'||select===2&&k!='Base')return;
+  let [i,j,h]=offset(k);
+  i+=-b*midX+a*c*midY;
+  j+=-a*midX-b*c*midY;
+  h-=d*midY;
+  set('shift',i,j,h);gl.uniform1f(loc('style'),style);
+  for(let [key,offset,num] of runs)if(key===k)gl.drawArrays(gl.TRIANGLES,offset,num)
+ }
+ const shell=['Base','Left','Right'];
+ if(mode===4){
+  gl.colorMask(false,false,false,false);shell.forEach(k=>part(k));
+  gl.colorMask(true,true,true,true);gl.depthFunc(gl.EQUAL);
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  shell.forEach(k=>part(k,-1));gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);
+  part('m8',8);part('m6',6);
+ } else {
+  shell.forEach(k=>part((mode===3 && k!=='Base'?'old':'')+k));
+  if(mode===1||mode===2||mode===3)['structure','m8','m6'].forEach(k=>part(k));
+  if(mode===1)part('equipment');
+ }
+}
+const targets=[...document.querySelectorAll('#focus button')];
+function reset(){
+ [yaw,pitch]=views[mode];zoom=1;
+ $('#focus').hidden=mode!==0;
+ targets.forEach((k,i)=>k.setAttribute('aria-pressed',String(i===target)));
+ note.textContent=msg[mode];
+ if(mode===0&&target===1){yaw=1.18;pitch=.26;note.textContent='Наклонный пояс под углом 43° · Скругления окон R5'}
+ if(mode===0&&target===2){yaw=.24;pitch=1.15;note.textContent='Цельное основание 280 × 280 × 46 мм · Два канала под М8'}
+ draw()
+}
+targets.forEach((k,i)=>k.onclick=()=>{target=i;reset()});
+const btns=[...document.querySelectorAll('#modes button')];
+btns.forEach((b,i)=>b.onclick=()=>{const prev=mode, pose=[yaw,pitch,zoom];mode=Number(b.dataset.mode);target=0;btns.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));reset();if([2,3].includes(mode)&&[2,3].includes(prev)){[yaw,pitch,zoom]=pose;draw()}});
+let pts=new Map();const clamp=z=>Math.min(5,Math.max(.4,z));
+function dist(){const [a,b]=pts.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+canvas.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!pts.has(e.pointerId))return;let p=pts.get(e.pointerId),d=pts.size==2?dist():0;pts.set(e.pointerId,[e.clientX,e.clientY]);if(d)zoom=clamp(zoom*dist()/d);else{yaw-=(e.clientX-p[0])*.008;pitch=Math.max(-1.57,Math.min(1.57,pitch+(e.clientY-p[1])*.008))}draw()};
+canvas.onpointercancel=canvas.onpointerup=e=>pts.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001));draw()};
+$('#front').onclick=()=>{yaw=0;pitch=0;zoom=1;draw()};
+$('#right').onclick=()=>{yaw=Math.PI/2;pitch=0;zoom=1;draw()};
+$('#top').onclick=()=>{yaw=0;pitch=Math.PI/2;zoom=1;draw()};
+$('#plus').onclick=()=>{zoom=clamp(zoom*1.2);draw()};
+$('#minus').onclick=()=>{zoom=clamp(zoom/1.2);draw()};
+$('#reset').onclick=reset;new ResizeObserver(draw).observe(canvas);window.onresize=draw;reset();$('#fallback').hidden=true
+}
+start().catch(e=>{console.warn(e);note.textContent='Для вращения модели откройте файл в современном браузере с WebGL.';document.querySelectorAll('nav').forEach(n=>n.hidden=true)})
+</script></html>

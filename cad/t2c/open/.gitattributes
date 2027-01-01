@@ -1,0 +1,2 @@
+*.step binary
+print.csv whitespace=cr-at-eol

@@ -8,7 +8,7 @@ import cadquery as cq
 
 here=Path(__file__).resolve().parent
 root=here.parents[1]
-out=here/'out'
+out=Path(os.environ.get('FRAME_OUT',here/'out'))
 stl=out/'STL'
 stl.mkdir(exist_ok=True,parents=True)
 V=cq.Vector
@@ -152,6 +152,9 @@ for xx in [162,183]:
 # Feet attach to the underside only. M6 insert pockets subject to the actual insert OD.
 for yy in [-108,115]:right=right.cut(cyl(174,yy,-31,8.4,15))
 right=right.clean()
+if os.getenv('R01_POST'):
+    right,=cq.importers.importStep(os.environ['R01_POST']).solids().vals()
+    print('Custom R01 post, assembly coordinates:',os.environ['R01_POST'])
 left=right.mirror('YZ')
 for obj in (base,left,right):
     bb=obj.copy(mesh=False).BoundingBox()
@@ -230,7 +233,7 @@ add('Button',rounded(cyl(117,-100,32,36,14),3),'red')
 # Reuse R01 envelopes, independent of R02.
 import contextlib,io
 with contextlib.redirect_stdout(io.StringIO()):
-    r=runpy.run_path(str(root/'cad/layout.py'))
+    r=runpy.run_path(str(root/'cad/layout.py'), init_globals={'EXPORT_LAYOUT':False})
 for k,(s,_) in r['pieces'].items():
     if k.startswith(('Support_','Beam_','Post_')):continue
     # New compact Z concept keeps the spindle on the Y origin with X 56 mm forward.

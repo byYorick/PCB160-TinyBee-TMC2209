@@ -1,7 +1,8 @@
 """Run blender -b -t 2 -P cad/m8/render.py. Conceptual detail overlays are view only."""
 from pathlib import Path
 import bpy, math, mathutils, json, os
-out=Path(__file__).resolve().parent/'out'
+out=Path(os.environ.get('FRAME_OUT',Path(__file__).resolve().parent/'out'))
+enhanced=bool(os.getenv('R01_POST'))
 mode=os.getenv('VIEW','parts')
 separate=mode=='parts'
 colors,parts=json.loads((out/('printed.json' if separate else 'scene.json')).read_text())
@@ -15,8 +16,18 @@ sc.view_settings.look='AgX - Medium High Contrast'
 sc.world=bpy.data.worlds.new('Studio');sc.world.use_nodes=True
 sc.world.node_tree.nodes.get('Background').inputs[0].default_value=(.93,.96,1,1)
 sc.world.node_tree.nodes.get('Background').inputs[1].default_value=.48
+if enhanced:
+    sc.cycles.max_bounces=2
+    sc.cycles.diffuse_bounces=1
+    sc.cycles.glossy_bounces=1
+    sc.cycles.sample_clamp_indirect=2
+    sc.view_settings.exposure=.42
 mat={}
-for n,v in dict(colors,floor='#e5e6e5',copper='#d58b57',petg='#046864',bright='#046864',text='#b6ebd9').items():
+palette=dict(colors,floor='#e5e6e5',copper='#d58b57',petg='#046864',bright='#046864',text='#b6ebd9')
+if enhanced:
+    palette.update(petg='#04605f',bright='#056866',floor='#f6f5f2',rail='#9eabb7',alu='#75828b',metal='#cdd3da',
+                   dark='#262e38',bolt='#a2adb3',red='#d6210d',copper='#cc7a4d',trace='#613620')
+for n,v in palette.items():
     m=bpy.data.materials.new(n);m.use_nodes=True
     bs=m.node_tree.nodes.get('Principled BSDF')
     bs.inputs['Base Color'].default_value=tuple((int(v[i:i+2],16)/255)**2.2 for i in [1,3,5])+(1,)
@@ -76,7 +87,36 @@ if mode=='machine':
     bpy.ops.object.text_add(location=(0,36.8,357),rotation=(math.pi/2,0,0))
     o=bpy.context.object;o.data.body='PCB 160';o.data.size=8;o.data.align_x='CENTER';o.data.extrude=.05
     o.data.materials.append(mat['text'])
-    for i in range(13):
+    if enhanced:
+        # View-only surface details. The PCB drawing is a sample, not a toolpath.
+        def line(a,b):
+            dx,dy=b[0]-a[0],b[1]-a[1]
+            o=block(((a[0]+b[0])/2,(a[1]+b[1])/2,92.65),(math.hypot(dx,dy)+.3,.65,.05),'trace',0)
+            o.rotation_euler.z=math.atan2(dy,dx)
+        for side in (-1,1):
+            for row in (-1,1):
+                for i in range(9):
+                    u=side*(11+i*7.65)
+                    path=[(u,row*73),(u,row*(46-i)),(side*(6+i*3.8),row*(41-i*4.85)),(side*(6+i*3.8),row*(29-i*3.4))]
+                    for a,b in zip(path,path[1:]):line(a,b)
+                    for x,y in (path[0],path[-1]):
+                        rod((x,y,92.72),4.4,.08,'trace',bevel=0)
+                        rod((x,y,92.8),2.85,.08,'copper',bevel=0)
+                        rod((x,y,92.85),1.25,.04,'shadow',bevel=0)
+            for x in (-41,41):
+                for z in (131,174,277,311):
+                    rod((x,42.85,z),6.5,1.3,'bolt','Y')
+                    rod((x,42.1,z),3.2,.3,'shadow','Y')
+            for z in (191,253):
+                rod((side*39,30.5,z-6),6,1.6,'dark','Y')
+            for y in (44,74):
+                rod((side*15,y,400.3),5,1.2,'bolt')
+                rod((side*15,y,401),2.6,.5,'shadow')
+        rod((0,59,400.4),25,1,'shadow')
+        rod((0,59,401.3),13,1.5,'metal')
+        for z in (194,210,234,250):
+            block((0,97.86,z),(348,.35,1.35),'alu',0)
+    for i in range(0 if enhanced else 13):
         for side in [-1,1]:
             x=side*(16+4.4*i)
             y=-54+i*3
@@ -101,5 +141,13 @@ elif frame:
     point(cam,(440,-1000,595),(0,0,94));cam.data.ortho_scale=625
 else:
     point(cam,(422,-1080,620),(0,0,158));cam.data.ortho_scale=665
+if enhanced:
+    if separate:
+        point(cam,(715,-1050,825),(0,0,82));cam.data.ortho_scale=780
+    elif frame:
+        point(cam,(1140,-880,615),(0,0,108));cam.data.ortho_scale=608
+        sc.render.resolution_y=1360
+    else:
+        point(cam,(530,-1150,646),(0,0,155));cam.data.ortho_scale=648
 sc.render.filepath=str(out/(mode+'.png'))
 bpy.ops.render.render(write_still=True)

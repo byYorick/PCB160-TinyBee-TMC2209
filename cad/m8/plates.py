@@ -4,7 +4,8 @@ import numpy as np
 from zipfile import ZipFile,ZIP_DEFLATED
 import xml.etree.ElementTree as ET
 
-out=Path(__file__).resolve().parent/'out'
+import os
+out=Path(os.environ.get('FRAME_OUT',Path(__file__).resolve().parent/'out'))
 for name in ['01_Base','02_Left','03_Right']:
     shift=[10.,10.,0.] if name=='01_Base' else [116.,10.,0.]
     extent=[280,280,46] if name=='01_Base' else [68,280,295]

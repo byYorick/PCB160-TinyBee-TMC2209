@@ -96,19 +96,20 @@ for tool,out in [('engraver',12),('mill',16),('drill',22)]:
         for y in (wy,180-wy):
             assert abs(wx-90)<=90 and abs(90-y)<=travel
 print('XY centre reach OK. No fixtures, cables, extraction, tolerance or load model.')
-asm=cq.Assembly(name='PCB160_R01_ENVELOPES_ONLY')
-asm.add(base,name='Y_reference',color=cq.Color('#adc6c5'))
-for name,(s,c) in pieces.items():asm.add(s,name=name,color=cq.Color(c))
-out=here/'PCB160_layout_review.step'
-asm.export(str(out))
-solids=cq.importers.importStep(str(out)).solids().vals()
-assert len(solids)==90+len(pieces) and all(p.isValid() for p in solids)
-print(out.name,len(solids),'valid solids')
-# Тот же формат сеток, что в render.py. Файл промежуточный.
-import json
-palette,meshes=json.loads((project/'build160/scene.json').read_text())
-for name,(s,c) in pieces.items():
-    palette[name]=c
-    vs,fs=s.tessellate(.09,.18)
-    meshes.append([name,name,0,[p.toTuple() for p in vs],fs])
-(here/'scene.json').write_text(json.dumps([palette,meshes],separators=(',',':')))
+if globals().get('EXPORT_LAYOUT', True):
+    asm=cq.Assembly(name='PCB160_R01_ENVELOPES_ONLY')
+    asm.add(base,name='Y_reference',color=cq.Color('#adc6c5'))
+    for name,(s,c) in pieces.items():asm.add(s,name=name,color=cq.Color(c))
+    out=here/'PCB160_layout_review.step'
+    asm.export(str(out))
+    solids=cq.importers.importStep(str(out)).solids().vals()
+    assert len(solids)==90+len(pieces) and all(p.isValid() for p in solids)
+    print(out.name,len(solids),'valid solids')
+    # Тот же формат сеток, что в render.py. Файл промежуточный.
+    import json
+    palette,meshes=json.loads((project/'build160/scene.json').read_text())
+    for name,(s,c) in pieces.items():
+        palette[name]=c
+        vs,fs=s.tessellate(.09,.18)
+        meshes.append([name,name,0,[p.toTuple() for p in vs],fs])
+    (here/'scene.json').write_text(json.dumps([palette,meshes],separators=(',',':')))

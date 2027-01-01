@@ -3,7 +3,8 @@ from pathlib import Path
 import cadquery as cq
 import numpy as np
 
-out = Path(__file__).resolve().parent / 'out'
+import os
+out = Path(os.environ.get('FRAME_OUT', Path(__file__).resolve().parent / 'out'))
 shapes = cq.importers.importStep(str(out/'PCB160_M8_frame.step')).solids().vals()
 frame = sorted([s for s in shapes if s.Volume() > 1e6], key=lambda s: s.Center().x)
 assert len(frame) == 3
