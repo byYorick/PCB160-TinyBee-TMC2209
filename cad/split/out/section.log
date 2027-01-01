@@ -1,0 +1,5 @@
+Ideal square tube, no holes. E = 69000 N/mm^2. End load, ideal clamp, no brace.
+R01-P I mm^4 34947.9 length mm 182 k N/mm 1200.0
+R01 Split I mm^4 101972.0 length mm 212 k N/mm 2215.4
+EI ratio 2.918 k ratio incl. height 1.846
+Excludes joints, contact clearances, fastener preload, PETG, spindle and dynamic forces.
