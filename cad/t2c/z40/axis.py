@@ -47,7 +47,10 @@ def ring(a,e,od,id):
 def generate():
     P.clear();H.clear();custom.clear()
     # rear face of X truck at Y85. Hole groups on the four X trucks.
-    rear=block(0,80,222,110,10,204,3,b.Axis.Y)
+    rear=block(0,80,222,100,10,100)
+    # Continuous bars carry the rails. End ties clear the one-piece X mount by 2 mm.
+    ties={-1:block(0,80,145,80,10,50),1:block(0,80,299,80,10,50)}
+    tie_id={-1:'A10',1:'A11'}
     for sx in (-1,1):
         for xc in (22*sx,42*sx):
             for ht in (192,212,232,252):
@@ -57,11 +60,17 @@ def generate():
         xc=32*s
         bar=block(xc,65.5,233,26,19,214)
         rail=block(xc,52,222,12,8,175)
-        for ht in (143,222,302):
+        for ht in (181,222,263):
             for xx in (xc-9.5,xc+9.5):
                 bar-=hole('A02'+k,'y',xx,ht,56,75,3.4,'M3',(56,59.2,6))
                 rear-=hole('A01','y',xx,ht,75,85,3,'M3 tap')
                 screw('bar','y',xx,ht,59.2,1,3,22,'bars')
+        # Bolts enter from +Y, outside the two X guides.
+        for sign,heights in [(-1,(135,160)),(1,(284,310))]:
+            for ht in heights:
+                bar-=hole('A02'+k,'y',xc,ht,61,75,4,'M4 tap')
+                ties[sign]-=hole(tie_id[sign],'y',xc,ht,75,85,4.5,'tie M4',(80.5,85,8))
+                screw('tie','y',xc,ht,80.5,-1,4,16,'back')
         for ht in range(147,298,25):
             bar-=hole('A02'+k,'y',xc,ht,56,69,3,'M3 tap')
             rail-=cyl('y',xc,52,ht,3.5,10).fuse(cyl('y',xc,50,ht,6,5))
@@ -71,7 +80,7 @@ def generate():
         put('A02'+k,bar,'edge','bars',made=True)
         put('MGN12_'+k,rail,'rail','rails')
     # One-piece slider and split spindle mount
-    slide=block(0,37,222,106,12,118,4,b.Axis.Y)
+    slide=block(0,37,222,100,12,100)
     for s in (-1,1):
         xc=s*32
         for ht in (196,248):
@@ -100,13 +109,13 @@ def generate():
             rear-=hole('A01','y',x,h,75,85,4.5,'stop M4',(80.5,85,8))
             screw('stop','y',x,h,80.5,-1,4,20,'back')
         put(name,stop,'green','stops',made=True)
-    # Outboard sensors are kept clear of the X beam and Z trucks.
+    # Sensors in the gaps beside the screw, outside the X beam height.
     for sign in (-1,1):
-        h=222+sign*71
-        rear-=hole('A01','y',49,h,75,85,5,'M5x0.5 sensor tap')
-        put('Hall_'+str(h),cyl('y',49,65,h,4.95,40),'dark','back')
-        slide-=hole('A03','y',49,222+sign*49,39.8,43,5.1,'magnet pocket')
-        put('Magnet_'+str(h),cyl('y',49,41.5,222+sign*49,5,3),'gold','slide',True)
+        h=222+sign*59
+        ties[sign]-=hole(tie_id[sign],'y',10,h,75,85,5,'M5x0.5 sensor tap')
+        put('Hall_'+str(h),cyl('y',10,65,h,4.95,40),'dark','back')
+        slide-=hole('A03','y',10,222+sign*37,39.8,43,5.1,'magnet pocket')
+        put('Magnet_'+str(h),cyl('y',10,41.5,222+sign*37,5,3),'gold','slide',True)
     saddle=block(0,15.75,215,92,30.5,60,4,b.Axis.Y)-z(0,0,184,246,52)
     outline=[(-46,-.5),(-46,-24),(-31,-35),(31,-35),(46,-24),(46,-.5)]
     cap=b.Pos(0,0,185)*b.extrude(b.Polygon(*outline,align=None),amount=60,dir=(0,0,1))
@@ -133,13 +142,15 @@ def generate():
         x=s*13.5
         for h in (288.75,297.25):
             support-=hole('A07','y',x,h,57,75,4,'M4 tap')
-            rear-=hole('A01','y',x,h,75,85,4.5,'bearing M4',(80.5,85,7.8))
+            ties[1]-=hole('A11','y',x,h,75,85,4.5,'bearing M4',(80.5,85,7.8))
             screw('support','y',x,h,80.5,-1,4,20,'back')
         for yy in (48,70):
             x2=s*9
             lid-=hole('A08','z',x2,yy,301,305,3.4,'lid M3')
             support-=hole('A07','z',x2,yy,290,301,3,'M3 tap')
             screw('lid','z',x2,yy,305,-1,3,12,'bearing')
+    for sign in (-1,1):
+        put(tie_id[sign],ties[sign],'alu','back',made=True)
     put('A01',rear,'alu','back',made=True)
     put('A07',support,'edge','bearing',made=True)
     put('A08',lid,'alu','bearing',made=True)
@@ -149,7 +160,7 @@ def generate():
     put('TR8x2',shaft,'silver','screw',made=True)
     put('coupler',ring(312,337,19,5),'green','drive')
     # Motor flange supported by extensions of both rail lands.
-    bridge=block(0,58,344,86,52,8,4)
+    bridge=block(0,59,344,80,50,8)
     bridge-=hole('A09','z',0,59,340,348,23,'pilot')
     for s in (-1,1):
         for yy in (61,70):

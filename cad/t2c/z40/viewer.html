@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PCB160 · Ось Z · 40 мм</title>
+<title>PCB160 · Z40 · Плиты 100×100 и 80×50</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#153a3e;background:radial-gradient(ellipse at 42% 33%,#fff,#e4edec);font:15px system-ui;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header,footer{display:flex;justify-content:space-between;align-items:center;padding:20px 3.2vw;gap:12px;flex-wrap:wrap}
@@ -74,7 +74,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,b
 let mode=0,yaw,pitch,zoom;
 const loc=x=>gl.getUniformLocation(prog,x),set=(n,x,y,z)=>gl.uniform3f(loc(n),x,y,z);
 const views=[[.55,.29],[.14,.20],[1.16,.19],[.45,.42]];
-const msg=['Хомут Ø52 · ER11 · Положение отсчитывается от середины хода','Синим показаны каретки, золотистым — гайка Tr8×2. Передняя плита скрыта.','Слева направо — хомут, шпиндель, ползун, винт, рельсы и плита X','Положение в центре поля 160 × 160 мм · Медь на высоте 92,6 мм'];
+const msg=['Хомут Ø52 · ER11 · Положение отсчитывается от середины хода','Синим показаны каретки, золотистым — гайка Tr8×2. Передняя плита скрыта.','Плиты X и шпинделя 100×100 мм. Перемычки и фланец мотора 80×50 мм.','Положение в центре поля 160 × 160 мм · Медь на высоте 92,6 мм'];
 const shifts={back:[215,0],bars:[138,0],rails:[88,0],trucks:[37,0],nut:[-38,0],drive:[0,12],bridge:[0,28],motor:[0,48],slide:[-85,0],saddle:[-144,0],spindle:[-205,0],cap:[-280,0]};
 const ru=x=>x.toFixed(1).replace('.',',');
 function draw(){

@@ -1,6 +1,13 @@
-A01 62 circles y origin -55 120
-A03 46 circles y origin -53 163
-A09 13 circles z origin -43 32
-A02L 19 circles y origin -45 126
-A02R 19 circles y origin 19 126
+A01 52 circles y origin -50 172
+A03 46 circles y origin -50 172
+A09 13 circles z origin -40 34
+A10 9 circles y origin -40 120
+A11 17 circles y origin -40 274
+A02L 23 circles y origin -45 126
+A02R 23 circles y origin 19 126
 A08 5 circles z origin -18 44
+A01 32 centres, minimum nominal web to edge or between projected holes, mm 3.0
+A03 26 centres, minimum nominal web to edge or between projected holes, mm 3.555
+A09 9 centres, minimum nominal web to edge or between projected holes, mm 1.0
+A10 5 centres, minimum nominal web to edge or between projected holes, mm 4.0
+A11 9 centres, minimum nominal web to edge or between projected holes, mm 0.7

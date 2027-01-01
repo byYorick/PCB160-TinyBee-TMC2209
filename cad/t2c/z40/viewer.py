@@ -1,7 +1,6 @@
 """Generate self-contained interactive viewer. Internal vertex origin shifted to Z=100 mm."""
 import json, gzip, base64, io
 from pathlib import Path
-import gzip
 import numpy as np
 from PIL import Image
 D=Path(__file__).resolve().parent

@@ -2,3 +2,4 @@
 *.dxf binary
 out/PCB160-Z40.html binary
 out/dimensions.svg binary
+out/stock.svg binary

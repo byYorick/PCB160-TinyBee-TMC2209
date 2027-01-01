@@ -18,4 +18,4 @@ for name,x,rad in [('Pins',85,1.5),('M4_pad',95,3.5)]:
     gap=x-rad-80-3.175/2
     print(name,'X gap in field for cutter Ø3.175:',gap)
     assert gap>0
-print('Z sensed nominal offset 71-49=22; verify magnetic hysteresis and braking physically.')
+print('Z sensed nominal offset 59-37=22; verify magnetic hysteresis and braking physically.')

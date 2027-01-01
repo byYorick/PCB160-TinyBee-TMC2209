@@ -1,6 +1,6 @@
 """Re-import STEP and check exact interference for overlapping bounds; write installed Z."""
 from axis import b,O,D,write_step,cyl
-import csv, itertools,json
+import csv, gzip, itertools, json
 from copy import copy
 from collections import Counter
 import numpy as np
