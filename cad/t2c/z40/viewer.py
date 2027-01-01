@@ -22,11 +22,16 @@ def add(group,mob,vs,fs,color):
     raw.extend(p.tobytes())
 palette,parts=json.loads((O/'mesh.json').read_text())
 for name,m,g,mob,vs,fs in parts:add('tool' if name=='tool' else g,mob,vs,fs,palette[m])
-pal,full=json.loads(gzip.decompress((D/'open_scene.json.gz').read_bytes()))
+pal,full=json.loads(gzip.decompress((O/'2040'/'scene.json.gz').read_bytes()))
 for name,m,g,vs,fs in full:
-    if g!='XZ' or name.startswith('X_block'):add('machine',False,vs,fs,pal[m])
+    if g=='XZ' and not name.startswith('X_block'):continue
+    group='machine'
+    if name.startswith(('Profile_','X_2040_')):group='profile'
+    elif name.startswith('X_') and not name.startswith('X_block'):group='portal'
+    elif name.startswith(('Rail_','Y_','01_Base','02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')):group='bed'
+    add(group,False,vs,fs,pal[m])
 buf=io.BytesIO()
-pic=Image.open(O/'z.png').convert('RGB');pic.thumbnail((820,1120));pic.save(buf,format='JPEG',quality=90)
+pic=Image.open(O/'profiles.png').convert('RGB');pic.thumbnail((820,1120));pic.save(buf,format='JPEG',quality=90)
 s=(D/'viewer.html').read_text().replace('POSTER',base64.b64encode(buf.getvalue()).decode())
 s=s.replace('MESHDATA',base64.b64encode(gzip.compress(raw,compresslevel=5,mtime=0)).decode())
 (O/'PCB160-Z40.html').write_text(s.replace('RUNDATA',json.dumps(runs)))

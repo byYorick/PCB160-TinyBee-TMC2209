@@ -117,7 +117,7 @@ def generate():
         slide-=hole('A03','y',10,222+sign*37,38.8,42,5.1,'magnet pocket')
         put('Magnet_'+str(h),cyl('y',10,40.5,222+sign*37,5,3),'gold','slide',True)
     saddle=block(0,15.25,215,92,29.5,60,4,b.Axis.Y)-z(0,0,184,246,52)
-    outline=[(-46,-.5),(-46,-21),(-31,-30),(31,-30),(46,-21),(46,-.5)]
+    outline=[(-46,-.5),(-46,-23),(-35,-30),(35,-30),(46,-23),(46,-.5)]
     cap=b.Pos(0,0,185)*b.extrude(b.Polygon(*outline,align=None),amount=60,dir=(0,0,1))
     cap=cap-z(0,0,184,246,52)
     for s in (-1,1):

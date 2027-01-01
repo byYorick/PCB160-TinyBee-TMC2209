@@ -1,13 +1,13 @@
-Z moving kg, centre at q=0 2.609 [  0.    13.85 218.26]
-X load incl. Z kg, centre at q=0 5.167 [3.0000e-02 4.0540e+01 2.4134e+02]
-Gravity pitch about beam Nm 3.926
-Gravity incl beam 1.2kg, N 62.46
-Lift N, screw Nm, rotation Nm, 2x running torque Nm 44.896 0.0572 0.0141 0.1426
-3x ideal static brake Nm 0.0244
-Axial stretch um, steel core 5.5, working length 100 0.945
-Pitch Z estimate Nm; equivalent couple N per row at 52 2.906 55.88
+Z moving kg, centre at q=0 2.616 [  0.    13.73 218.25]
+X load incl. Z kg, centre at q=0 5.175 [3.000e-02 4.044e+01 2.413e+02]
+Gravity pitch about beam Nm 3.937
+Stationary X kg, gravity incl X carriage N 2.66 76.86
+Lift N, screw Nm, rotation Nm, 2x running torque Nm 44.9757 0.0573 0.0141 0.1428
+3x ideal static brake Nm 0.0245
+Axial stretch um, steel core 5.5, working length 100 0.947
+Pitch Z estimate Nm; equivalent couple N per row at 52 2.912 56.0
 Controller steps/mm @200*16, pulses/s at 300mm/min 1600.0 8000.0
 Stop from 5mm/s at 100mm/s2, 50ms reaction, mm 0.375
-Frame only X 0 gravity um [  0.    36.9  -61.84] separate 10N um [18.05 11.7  18.36]
-Frame only X 80 gravity um [  1.39  37.68 -63.16] separate 10N um [18.05 12.88 18.62]
-Frame only X 90 gravity um [  1.57  37.89 -63.51] separate 10N um [18.05 13.2  18.69]
+Frame only X 0 gravity um [ -0.    38.83 -64.92] separate 10N um [18.05 11.7  18.36]
+Frame only X 80 gravity um [  1.4   39.61 -66.25] separate 10N um [18.05 12.88 18.62]
+Frame only X 90 gravity um [  1.57  39.82 -66.6 ] separate 10N um [18.05 13.2  18.69]

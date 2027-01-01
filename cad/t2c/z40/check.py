@@ -46,8 +46,8 @@ compare(fixed,fixed,'fixed',True)
 compare(travel,travel,'travelling',True)
 for q in (-24,-20,-13.4,0,20,24):
     compare({n:b.Pos(0,0,q)*o for n,o in travel.items()},fixed,'q='+str(q))
-old=b.import_step(D.parent/'open'/'PCB160_M8_layout.step')
-groups={name:g for name,m,g,v,f in json.loads(gzip.decompress((D/'open_scene.json.gz').read_bytes()))[1]}
+old=b.import_step(O/'2040'/'Context.step')
+groups={name.replace('.', '_'):g for name,m,g,v,f in json.loads(gzip.decompress((O/'2040'/'scene.json.gz').read_bytes()))[1]}
 world={}; trucks={}
 for part in list(old.children):
     n=part.label
@@ -61,6 +61,9 @@ for part in list(old.children):
         trucks[n]=p
     elif groups[n]!='XZ':world[n]=part
 assert len(trucks)==4 and 'Z_fixed' not in world
+assert len(world)+len(trucks)==sum(g!='XZ' or n.startswith('X_block') for n,g in groups.items())
+assert sum(n.startswith('X_2040_') for n in world)==2
+assert sum(n.startswith('Profile_') for n in world)==2
 compare(Z,trucks,'X interface')
 # Swept boxes for X and Z against the static frame. Y stage also swept +/-90.
 count=0
@@ -103,8 +106,10 @@ print('Frame swept tests',count,'failures',fail)
 assert not fail
 allparts=list(world.values())+list(trucks.values())+list(Z.values())
 for p in allparts:p.parent=None
+for n in set(Z)&set(world):world[n].label='Y_'+n
 new=b.Compound(children=allparts,label='PCB160_R01_Open_Z40')
 write_step(new,O/'PCB160_R01_Z40.step')
 back=b.import_step(O/'PCB160_R01_Z40.step')
 assert len(back.solids())==len(new.solids()) and back.is_valid
+assert len(set(o.label for o in back.children))==len(allparts)
 print('Full machine STEP readback OK',len(back.solids()),'solids')

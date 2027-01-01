@@ -7,7 +7,7 @@ from math import sin,cos,pi
 D=Path(__file__).resolve().parent
 O=D/'out'
 mode=os.getenv('VIEW','z')
-full=mode=='full'; explode=mode=='exploded'; drive=mode=='drive'
+rear=mode=='rear'; portal=mode in ('profiles','rear'); full=mode in ('full','profiles','rear'); explode=mode=='exploded'; drive=mode=='drive'
 palette,parts=json.loads((O/'mesh.json').read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -22,7 +22,7 @@ sc.world=bpy.data.worlds.new('Studio');sc.world.use_nodes=True
 bg=sc.world.node_tree.nodes.get('Background')
 bg.inputs[0].default_value=(.94,.97,1,1);bg.inputs[1].default_value=.55
 mat={}
-old,context=json.loads(gzip.decompress((D/'open_scene.json.gz').read_bytes()))
+old,context=json.loads(gzip.decompress((O/'2040'/'scene.json.gz').read_bytes()))
 old.update(petg='#086863',bright='#086863',red='#d52d12',copper='#c38149')
 for name,v in {**old,**palette,'floor':'#e9edef','ink':'#e1fff6','bronze':'#87471d'}.items():
     m=bpy.data.materials.new(name);m.use_nodes=True
@@ -65,13 +65,11 @@ def label(t,loc,size):
     ob.rotation_euler.x=pi/2;tx.materials.append(mat['ink'])
 if full:
     for name,m,g,vs,fs in context:
+        if rear and not (name.startswith('X_') and not name.startswith('X_block')):continue
+        if portal and not (name.startswith(('X_','Profile_','Rail_','Y_','01_Base','02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')) and not name.startswith('X_block')):continue
         if g=='XZ' and not name.startswith('X_block'):continue
         mesh(name,vs,fs,m,.6 if m in ('petg','bright') else .28)
-    for h in [202,242]:
-        for x in range(-162,163,25):
-            rod((x,89.7,h),5,1,'dark','y')
-            rod((x,89.1,h),2,.35,'silver','y')
-    for s in (-1,1):
+    for s in (() if portal else (-1,1)):
         for j in (-1,1):
             for i in range(8):
                 x=s*(16+7*i)
@@ -82,35 +80,39 @@ if full:
                     rod((xx,yy,92.68),4,.07,'bronze')
                     rod((xx,yy,92.76),2.6,.06,'copper')
 for name,m,g,mob,vs,fs in parts:
+    if portal:continue
     if drive and g in ('spindle','cap','saddle','slide'):continue
     disp=offset(g,mob)
     mesh(name,vs,fs,m,.32 if name.startswith('A') else .19,disp)
-# Visual hints for bearings, seal faces, threads and ventilated caps.
-for x in (-32,32):
-    for h in (196,248):
-        for side in (-1,1):
-            bar(Vector((x,44.45,h+side*20.8))+offset('trucks',True),(26,5.25,2.4),'seal')
-for i in range(61):
-    rod((0,59,160+i*2),8.06,.55,'edge')
-for i in range(5):rod(Vector((0,59,320+2*i))+offset('drive'),19.12,.7,'black')
-mot=offset('motor')
-for h in (352,384):bar(mot+Vector((0,59,h)),(42.4,42.4,6),'edge')
-for h in (391,409):rod(mot+Vector((0,59,h)),40.2,1.3,'edge')
-rod(mot+Vector((0,59,412.3)),25,.6,'dark')
-label('Z  /  40',mot+Vector((0,37.76,368)),5.9)
-if not drive:
-    sp=offset('spindle',True)
-    for h,d,t,m in [(126,19.2,1.8,'black'),(133,19.2,1.6,'black'),(145,26.2,1.6,'dark'),(164,26.2,2,'alu'),(174,52.4,2,'edge'),(178,52.4,1,'edge'),(255,52.3,1.3,'edge'),(262,56.2,1.7,'black'),(294,56.2,2,'black'),(297.6,22,1.2,'edge')]:
-        rod(sp+Vector((0,0,h)),d,t,m)
-    for i in range(16):
-        a=i*pi/8
-        bar(sp+Vector((cos(a)*19,sin(a)*19,297.16)),(13,3,.32),'black',a)
-        bar(sp+Vector((cos(a)*27.96,sin(a)*27.96,279)),(.3,3,20),'black',a)
-    label('P C B   1 6 0',offset('cap',True)+Vector((0,-30.08,215)),6.8)
+if not portal:
+    # Visual hints for bearings, seal faces, threads and ventilated caps.
+    for x in (-32,32):
+        for h in (196,248):
+            for side in (-1,1):
+                bar(Vector((x,44.45,h+side*20.8))+offset('trucks',True),(26,5.25,2.4),'seal')
+    for i in range(61):
+        rod((0,59,160+i*2),8.06,.55,'edge')
+    for i in range(5):rod(Vector((0,59,320+2*i))+offset('drive'),19.12,.7,'black')
+    mot=offset('motor')
+    for h in (352,384):bar(mot+Vector((0,59,h)),(42.4,42.4,6),'edge')
+    for h in (391,409):rod(mot+Vector((0,59,h)),40.2,1.3,'edge')
+    rod(mot+Vector((0,59,412.3)),25,.6,'dark')
+    label('Z  /  40',mot+Vector((0,37.76,368)),5.9)
+    if not drive:
+        sp=offset('spindle',True)
+        for h,d,t,m in [(126,19.2,1.8,'black'),(133,19.2,1.6,'black'),(145,26.2,1.6,'dark'),(164,26.2,2,'alu'),(174,52.4,2,'edge'),(178,52.4,1,'edge'),(255,52.3,1.3,'edge'),(262,56.2,1.7,'black'),(294,56.2,2,'black'),(297.6,22,1.2,'edge')]:
+            rod(sp+Vector((0,0,h)),d,t,m)
+        for i in range(16):
+            a=i*pi/8
+            bar(sp+Vector((cos(a)*19,sin(a)*19,297.16)),(13,3,.32),'black',a)
+            bar(sp+Vector((cos(a)*27.96,sin(a)*27.96,279)),(.3,3,20),'black',a)
+        label('P C B   1 6 0',offset('cap',True)+Vector((0,-30.08,215)),6.8)
 def orient(obj,loc,at):
     obj.location=loc;obj.rotation_euler=(Vector(at)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
 at=(0,35,255)
-if full:pos,at,width,w,h=(505,-1150,660),(0,0,157),642,1280,1190
+if rear:pos,at,width,w,h=(455,1200,515),(0,118,219),415,1540,730
+elif portal:pos,at,width,w,h=(635,-1060,730),(0,0,120),605,1340,1050
+elif full:pos,at,width,w,h=(505,-1150,660),(0,0,157),642,1280,1190
 elif explode:pos,at,width,w,h=(1250,-560,575),(0,-7,268),706,1780,1150
 elif drive:pos,at,width,w,h=(395,-1180,515),(0,58,266),235,940,1330
 else:pos,at,width,w,h=(820,-1160,658),(0,32,258),239,1010,1480

@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PCB160 · Z40 · Плиты 100×100 и 80×50</title>
+<title>PCB160 · R01 · Четыре профиля 2040</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#153a3e;background:radial-gradient(ellipse at 42% 33%,#fff,#e4edec);font:15px system-ui;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header,footer{display:flex;justify-content:space-between;align-items:center;padding:20px 3.2vw;gap:12px;flex-wrap:wrap}
@@ -30,9 +30,11 @@ output{white-space:nowrap;min-width:51px;font-variant-numeric:tabular-nums;font-
 #msg.warn{color:#ae3e18}
 @media(max-width:650px){#panel{display:flex;flex-direction:column;gap:6px;padding:8px 13px}#panel label span{min-width:67px}#status{font-size:13px;justify-content:center}#note{font-size:13px}footer{padding-top:8px}#status button{font-size:12px}#panel label{font-size:13px}footer span{display:none}}
 @media(max-height:500px){#panel{display:grid;grid-template-columns:1fr 1fr;padding:3px 14px;gap:2px 18px}#note{display:none}#panel label{font-size:12px}}
+#modes{flex-wrap:wrap;justify-content:center;max-width:100%}
+@media(max-width:550px){#modes button{padding:9px 2px;font-size:12px}#modes{display:grid;grid-template-columns:repeat(4,1fr);width:95%}}
 </style>
-<header><div><b>PCB160</b><small>R01 M8　/　ОСЬ Z</small></div>
-<nav id="modes"><button aria-pressed="true">Узел Z</button><button>Привод</button><button>Разборка</button><button>Станок</button></nav></header>
+<header><div><b>PCB160</b><small>R01 M8　/　2040</small></div>
+<nav id="modes"><button>Узел Z</button><button>Привод</button><button>Разборка</button><button>Станок</button><button aria-pressed="true">Рама</button><button>Балка X</button><button>Сзади</button></nav></header>
 <main><canvas aria-label="Ось Z в трёхмерном виде"></canvas><img id="fallback" alt="Ось Z" src="data:image/jpeg;base64,POSTER"></main>
 <p id="note">Загрузка модели…</p>
 <div id="panel">
@@ -71,10 +73,10 @@ const buf=await new Response(new Blob([packed]).stream().pipeThrough(new Decompr
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
 ['p','n','c'].forEach((nm,i)=>{let a=gl.getAttribLocation(prog,nm);gl.vertexAttribPointer(a,3,gl.SHORT,false,18,6*i);gl.enableVertexAttribArray(a)});
 
-let mode=0,yaw,pitch,zoom;
+let mode=4,yaw,pitch,zoom;
 const loc=x=>gl.getUniformLocation(prog,x),set=(n,x,y,z)=>gl.uniform3f(loc(n),x,y,z);
-const views=[[.55,.29],[.14,.20],[1.16,.19],[.45,.42]];
-const msg=['Хомут Ø52 · ER11 · Положение отсчитывается от середины хода','Синим показаны каретки, золотистым — гайка Tr8×2. Передняя плита скрыта.','Плиты 100×100 и 80×50 мм · Проставки 30×20×214 мм','Положение в центре поля 160 × 160 мм · Медь на высоте 92,6 мм'];
+const views=[[.55,.29],[.14,.20],[1.16,.19],[.45,.42],[.53,.48],[.5,.44],[2.65,.36]];
+const msg=['Хомут Ø52 · ER11 · Положение отсчитывается от середины хода','Синим показаны каретки, золотистым — гайка Tr8×2. Передняя плита скрыта.','Плиты 100×100 и 80×50 мм · Проставки 30×20×214 мм','Положение в центре поля 160 × 160 мм · Медь на высоте 92,6 мм','Рельсы на гранях 40 мм · X — 2 × 388 мм · Y — 2 × 300 мм','Рельсы X в нижних пазах · Сзади пластина 388×80×8 мм','Крепёж X с тыла · 24 винта М5×10, 14 винтов М5×20 · Поверните для осмотра опор'];
 const shifts={back:[215,0],bars:[138,0],rails:[88,0],trucks:[37,0],nut:[-38,0],drive:[0,12],bridge:[0,28],motor:[0,48],slide:[-85,0],saddle:[-144,0],spindle:[-205,0],cap:[-280,0]};
 const ru=x=>x.toFixed(1).replace('.',',');
 function draw(){
@@ -98,7 +100,9 @@ function draw(){
    }
  }
  for(const [g,mov,off,count,bbox] of runs){
-   if(g==='machine' && mode!==3)continue;
+   if(mode===4 && !['profile','portal','bed'].includes(g))continue;
+   if(mode>=5 && g!=='portal' && !(g==='profile'&&bbox[0][2]>50))continue;
+   if(mode<3 && ['machine','profile','portal','bed'].includes(g))continue;
    if(mode===1 && ['spindle','cap','saddle','slide','tool'].includes(g))continue;
    const [dy,dz]=mode===2?(shifts[g==='tool'?'spindle':g]||[0,0]):[0,0];
    const offset=[0,dy,dz+(mov?q:0)];
@@ -116,7 +120,7 @@ function draw(){
    gl.drawArrays(gl.TRIANGLES,off,count);
  }
 }
-function reset(){[yaw,pitch]=views[mode]; zoom=1; note.textContent=msg[mode];draw()}
+function reset(){document.querySelector('#panel').style.display=mode>=4?'none':'';[yaw,pitch]=views[mode]; zoom=1; note.textContent=msg[mode];draw()}
 const btns=[...document.querySelectorAll('#modes button')];
 btns.forEach((b,i)=>b.onclick=()=>{mode=i;btns.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));reset()});
 $('#pos').oninput=$('#stick').oninput=draw;

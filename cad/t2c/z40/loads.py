@@ -39,7 +39,9 @@ if __name__=='__main__':
     print('X load incl. Z kg, centre at q=0',round(mx,3),px.round(2))
     g=9.81
     print('Gravity pitch about beam Nm',round(mx*g*(118-px[1])/1000,3))
-    print('Gravity incl beam 1.2kg, N',round((mx+1.2)*g,2))
+    from portal_load import estimate
+    beam,centre=estimate()
+    print('Stationary X kg, gravity incl X carriage N',round(beam,3),round((mx+beam)*g,2))
     # Loads are independent assumptions; feed force, friction and cutting signs vary.
     pitch=2;eta=.25;accel=.5;friction=8;cut=10;lead=2
     rot_inertia=9e-6 # kg m2 (assumption including rotor)
@@ -59,6 +61,6 @@ if __name__=='__main__':
     def T(x,y,h):
         return np.c_[np.eye(3),np.cross(np.eye(3),[x,y,h-92.6]).T/100]
     for x in (0,80,90):
-        F=T(0,118,222).T@[0,0,-1.2*g]+T(x,px[1],px[2]).T@[0,0,-mx*g]
+        F=T(*centre).T@[0,0,-beam*g]+T(x,px[1],px[2]).T@[0,0,-mx*g]
         print('Frame only X',x,'gravity um',(T(x,0,92.6)@C@F*1000).round(2),
               'separate 10N um',np.diag(T(x,0,92.6)@C@T(x,0,92.6).T*10000).round(2))

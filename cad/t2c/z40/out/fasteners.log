@@ -1,0 +1,24 @@
+Joint list: 244 screws including 98 on Z, excluding unmodeled X drive and electrical accessories
+X_M3_ 28 head recess mm 0.5
+Y_M3_ 24 head recess mm 0.5
+X_LowM5_ 24 head recess mm 1.25
+X_EndM5_ 14 head recess mm 1.0
+X_FootM5_ 4 head recess mm 0.5
+X_bolt_ 4 head recess mm 0.4
+M3_carriages 1 head recess mm 0.3
+M4_holder 1 head recess mm 0.5
+M4_pad 1 head recess mm 0.5
+X_M3x 16 head recess mm 0.2
+bar_M 12 head recess mm 0.2
+rail_M 14 head recess mm 1.5
+truck_M 16 head recess mm 0.2
+motor_M 4 head recess mm 0.2
+nut_M 4 head recess mm 0.4
+stop_M 4 head recess mm 0.5
+support_M 4 head recess mm 0.5
+bridge_M 4 head recess mm 0.5
+mount_M 4 head recess mm 0.5
+cap_M 4 head recess mm 5.0
+tie_M 8 head recess mm 0.5
+A06 minimum clearance at bevel, mm 1.182
+All four 40 mm faces carry rail slots. 52 x M3 and 46 x M5 T-nuts.

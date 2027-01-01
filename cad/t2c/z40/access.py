@@ -1,0 +1,51 @@
+"""Straight hex-key shaft clearance for four 2040 profiles and their mounting hardware.
+Only the parts already installed at each listed stage are considered.
+"""
+from axis import b,O,cyl
+import numpy as np
+from math import sqrt
+import gzip,json
+S=json.loads(gzip.decompress((O/'2040'/'scene.json.gz').read_bytes()))[1]
+g={n.replace('.','_'):grp for n,m,grp,v,f in S}
+old=b.import_step(O/'2040'/'Context.step')
+A={p.label:p for p in old.children}
+def box(o):
+    bb=o.bounding_box()
+    return np.array([list(bb.min),list(bb.max)])
+BB={n:box(o) for n,o in A.items()}
+def overlap(a,c):return np.all(np.minimum(a[1],c[1])-np.maximum(a[0],c[0])>1e-4)
+def vol(a,c):
+    part=a&c
+    return sum(s.volume for s in part.solids()) if part is not None else 0
+checks=0;bad=[]
+def check(key,axis,sign,sw,stage):
+    global checks
+    B=BB[key];xyz=B.mean(axis=0);i='xyz'.index(axis)
+    xyz[i]=B[int(sign>0),i]+sign*60
+    tool=cyl(axis,*xyz,sw*2/sqrt(3)+.3,120)
+    bb=box(tool);checks+=1
+    for n,c in A.items():
+        if n==key or not overlap(bb,BB[n]) or not stage(n):continue
+        if vol(c,tool)>1e-4:bad.append((key,n))
+pre=lambda n:g[n] not in ('Y','XZ')
+for n in A:
+    if n.startswith('X_FootM5_'):check(n,'z',-1,4,lambda k:k.startswith(('X_Foot','X_Cheek')))
+    if n.startswith('X_bolt_'):check(n,'z',1,5,lambda k:pre(k) and (not k.startswith('X_') or k.startswith(('X_Foot','X_Cheek','X_bolt_','X_nut_'))))
+    if n.startswith('X_EndM5_'):check(n,'y',1,4,pre)
+    if n.startswith('X_LowM5_'):check(n,'y',1,3,pre)
+    if n.startswith('X_M3_'):check(n,'y',-1,2.5,pre)
+    if n.startswith('Rail_bolt_'):check(n,'z',-1,4,pre)
+    if n.startswith('Y_M3_'):check(n,'z',1,2.5,lambda k:pre(k) and not k.startswith('X_'))
+print('Straight 120 mm hex shaft, across corners plus 0.3 mm on diameter:',checks,'positions. Conflicts:',bad,flush=True)
+assert checks==106 and not bad
+tested=0
+for n,c in A.items():
+    if g[n]!='Y':continue
+    for obj in c.solids():
+        a=box(obj)+np.array([[0,-90,0],[0,90,0]])
+        for key in A:
+            if key.startswith(('Y_Riser_','Y_Shim_','Y_FootNut_','Profile_','Y_RailNut_','Rail_bolt_','X_2040_','X_Web','X_Cheek','X_Foot')) and overlap(a,BB[key]):
+                sweep=b.Pos(*a.mean(axis=0))*b.Box(*(a[1]-a[0]))
+                assert vol(sweep,A[key])<.0001,(n,key)
+            tested+=1
+print('Swept Y moving solids at +/-90 versus new profile supports, no collisions; total bounding-box candidates',tested)

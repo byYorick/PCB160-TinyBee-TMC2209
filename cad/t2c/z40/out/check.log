@@ -21,4 +21,4 @@ Tool projection, q contact, q at 1.8mm, minimum tip at q=-20: 12 -17.4 -19.2 90
 Tool projection, q contact, q at 1.8mm, minimum tip at q=-20: 16 -13.4 -15.2 86
 Tool projection, q contact, q at 1.8mm, minimum tip at q=-20: 22 -7.4 -9.2 80
 Frame swept tests 36 failures []
-Full machine STEP readback OK 306 solids
+Full machine STEP readback OK 486 solids

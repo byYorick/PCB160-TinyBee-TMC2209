@@ -1,0 +1,8 @@
+Stationary X from assembly mesh kg, centre mm 2.6602 [ -0.   111.64 227.3 ]
+Representative T-slot area mm2, I for vertical bending mm4 425.49 48692.0
+Simply supported vertical bending only, span 345 mm. Midspan Z load 50.76 N
+independent beams, equal load I mm4 97384.0 deflection um 6.46
+perfectly coupled beams, ignoring web area I mm4 437776.9 deflection um 1.44
+ideal with full solid rear plate, no holes I mm4 779110.2 deflection um 0.81
+old 40x80x3 tube I mm4 558532.0 deflection um 1.13
+Ignores torsion, rail stiffness, partial web, connection slip, extrusion variance, support flexibility and dynamics.
