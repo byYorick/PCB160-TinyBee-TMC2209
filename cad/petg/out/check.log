@@ -1,0 +1,22 @@
+Envelope flags set()
+rail reserve 9.299999999999997 table to motor 4.850000000000001 table to mount 4
+[('01_Ender_base', 280.02, 280.02, 16.02, 806.13), ('02_K1C_motor', 74.0, 49.0, 32.0, 42.92), ('03_K1C_guard', 50.01, 22.01, 40.0, 19.46), ('04_K1C_nut', 50.0, 39.0, 18.0, 31.48), ('00_Fit_test', 68.0, 22.0, 16.0, 21.19)]
+Ready
+STL ['01_Front', 1, 174.01, 36.01, 16.01, 77.75, 211.48]
+STL ['02_Back', 1, 174.01, 36.01, 16.01, 77.75, 211.48]
+STL ['03_SideF', 2, 52.0, 193.75, 16.0, 117.97, 308.13]
+STL ['04_SideR', 2, 52.0, 193.75, 16.0, 124.22, 298.57]
+STL ['05_Nose', 1, 280.0, 52.0, 16.0, 147.02, 431.02]
+STL ['07_Corner', 1, 72.0, 92.0, 52.0, 108.1, 336.81]
+STL ['06_Stop', 1, 72.0, 92.0, 52.0, 105.72, 333.1]
+STL ['08_Wing', 2, 48.01, 160.01, 14.01, 68.32, 222.47]
+STL ['09_Tower', 2, 181.7, 211.0, 21.0, 235.85, 648.83]
+STL ['10_TowerMirror', 2, 181.7, 211.0, 21.0, 235.85, 648.83]
+STL ['11_Cap', 1, 87.0, 48.0, 40.0, 43.4, 143.97]
+STL ['12_CapL', 1, 87.0, 48.0, 40.0, 43.4, 143.97]
+Baseline upper bodies from R01
+R01-P only. Volume cm3 2167.56
+Centre pose exact tests 324 interferences []
+Continuous Y +/-90 and X/Z +/-90/20 versus new frame: OK. Cutter/stock not part of this check.
+Imported STEP solids 195
+Frame STEP solids 100

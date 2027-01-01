@@ -1,0 +1,12 @@
+Ideal tube, no holes or fillets. Simply supported bending, twist blocked at ends.
+Section BxHxT / mass at 380 mm, kg / Ix [mm4] / thin-wall J [mm4] / Fz bending and twist [um]
+40x80x2 0.476 389739 302941 | x=0 0.299 3.248 sum 3.547
+40x80x2 0.476 389739 302941 | x=80 0.180 2.520 sum 2.700
+40x80x3 0.702 558532 427200 | x=0 0.209 2.303 sum 2.512
+40x80x3 0.702 558532 427200 | x=80 0.126 1.787 sum 1.913
+40x80x4 0.919 711339 534693 | x=0 0.164 1.840 sum 2.004
+40x80x4 0.919 711339 534693 | x=80 0.099 1.428 sum 1.527
+60x80x3 0.825 736492 862537 | x=0 0.158 1.141 sum 1.299
+60x80x3 0.825 736492 862537 | x=80 0.095 0.885 sum 0.980
+Two independent 30x30x2.5 columns, equal Fx, 182 mm lever from foot, no bracing, ideal clamps, um: 4.167
+Extra tip delta for 0.01 deg rotation of support, um: 30.37

@@ -1,5 +1,7 @@
 # PCB160 R02. Модель станка для проверки
 
+> Архивная версия. Для основной ветки используйте [раму R01 M8](../m8/README.md) и [текущие размеры](../interfaces.md).
+
 [Интерактивный просмотр](out/PCB160_3D.html) · [Габаритный лист](out/dimensions.png) · [STEP](out/PCB160_R02.step) · [STEP с кожухом](out/PCB160_R02_guard.step) · [GLB](out/PCB160_R02.glb)
 
 ![Общий вид](out/hero.png)

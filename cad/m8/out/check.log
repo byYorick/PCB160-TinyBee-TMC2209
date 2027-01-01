@@ -1,0 +1,17 @@
+01_Base one watertight component [280. 280.  46.] mm 31176 triangles 2472.56 cm3
+-140.0000001 140.0 -30.0000001
+-140.0 140.0 -30.0
+-140.0 140.0 -30.0
+All 3 parts flush: front -140, rear +140, bottom -30. Seam checks OK.
+02_Left one watertight component [ 68. 280. 295.] mm 11512 triangles 1574.91 cm3
+03_Right one watertight component [ 68. 280. 295.] mm 11512 triangles 1574.91 cm3
+Envelope flags set()
+rail reserve 9.299999999999997 table to motor 4.850000000000001 table to mount 4
+[('01_Ender_base', 280.02, 280.02, 16.02, 806.13), ('02_K1C_motor', 74.0, 49.0, 32.0, 42.92), ('03_K1C_guard', 50.01, 22.01, 40.0, 19.46), ('04_K1C_nut', 50.0, 39.0, 18.0, 31.48), ('00_Fit_test', 68.0, 22.0, 16.0, 21.19)]
+Ready
+R01 flush: X centre at Y=118, compact Z envelope, spindle axis Y=0
+Centre pose exact tests 239 interferences []
+Sweeps Y +/-90, X +/-90, Z +/-20 vs frame: OK, envelope pairs 4717 requiring exact tests 14
+Not a cutter/stock, wiring, limit switches, spindle or toolpath test.
+Assembly STEP valid solids 180
+Frame STEP valid solids 89

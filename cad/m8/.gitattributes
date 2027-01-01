@@ -1,0 +1,5 @@
+*.step -diff -text
+*.stl -diff -text
+*.3mf -diff -text
+out/print.csv -text whitespace=cr-at-eol
+out/R01_M8.html -text -diff

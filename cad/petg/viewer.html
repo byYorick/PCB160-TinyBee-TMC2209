@@ -1,0 +1,72 @@
+<!doctype html><html lang="ru"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB160 · R01-P</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(#fff,#e2eceb);font:15px system-ui;color:#173638}
+canvas{width:100%;height:100dvh;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:0;right:0;padding:18px 4vw;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;pointer-events:none}
+header{top:0}footer{bottom:0}b{font-size:20px;letter-spacing:.04em}span{color:#50666b}
+div{display:flex;gap:5px;pointer-events:auto}button{font:inherit;padding:10px 13px;border:1px solid #aec7c4;background:#ffffffd9;color:#164345;border-radius:9px;cursor:pointer}button[aria-pressed=true]{background:#086e68;border-color:#086e68;color:white}
+@media(max-width:600px){body{font-size:13px}header,footer{justify-content:center;padding:14px 8px;gap:8px}button{padding:9px 12px}}
+</style>
+<canvas></canvas><header><b>PCB160　<span>R01-P</span></b>
+<div><button data-mode="1" aria-pressed="true">Рама</button><button data-mode="0">Только PETG</button><button data-mode="2">Станок</button></div></header>
+<footer><span id="note">Поворот пальцем или мышью · Масштаб двумя пальцами</span>
+<div><button id="less">−</button><button id="reset">Сбросить вид</button><button id="more">+</button></div></footer>
+<script>
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{antialias:true});
+if(!gl){document.querySelector('#note').textContent='Для просмотра откройте этот файл в браузере с WebGL';throw Error('WebGL')}
+const program=gl.createProgram();
+function shader(type,s){
+ let h=gl.createShader(type);gl.shaderSource(h,s);gl.compileShader(h);
+ if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));
+ gl.attachShader(program,h)
+}
+shader(gl.VERTEX_SHADER,`
+attribute vec3 p,n,c;
+uniform vec3 u,v,w,scale,centre;
+varying vec3 col;
+void main(){
+ vec3 q=p*.01-centre;
+ gl_Position=vec4(vec3(dot(q,u),dot(q,v),-dot(q,w))*scale,1.);
+ vec3 N=normalize(n);
+ float a=max(0.,dot(N,normalize(.65*u+v+w)));
+ float b=max(0.,dot(N,normalize(-u+v*.25+w*.45)));
+ col=c/255.*(.51+.5*a+.32*b+.14*N.z)+.09*pow(max(0.,dot(N,normalize(v+w*2.))),14.);
+}`);
+shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 col; void main(){gl_FragColor=vec4(col,1.);}');
+gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+let raw=atob("MESH_DATA"),data=new Uint8Array(raw.length);
+for(let i=0;i<data.length;i++)data[i]=raw.charCodeAt(i);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+['p','n','c'].forEach((nm,i)=>{let a=gl.getAttribLocation(program,nm);gl.vertexAttribPointer(a,3,gl.SHORT,false,18,6*i);gl.enableVertexAttribArray(a)});
+let mode=1,yaw=.56,pitch=.45,zoom=1;const counts=COUNT_DATA;
+function set(n,x,y,z){gl.uniform3f(gl.getUniformLocation(program,n),x,y,z)}
+function draw(){
+ const r=Math.min(2,window.devicePixelRatio||1),x=Math.round(canvas.clientWidth*r),y=Math.round(canvas.clientHeight*r);
+ if(x!=canvas.width||y!=canvas.height){canvas.width=x;canvas.height=y}
+ gl.viewport(0,0,x,y);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let a=Math.sin(yaw),b=Math.cos(yaw),c=Math.sin(pitch),d=Math.cos(pitch);
+ set('u',b,a,0);set('v',-a*c,b*c,d);set('w',a*d,-b*d,c);
+ let s=Math.min(x*.93,y*.72)*zoom/305;
+ set('scale',s/x,s/y,.0016);set('centre',0,0,mode==2?38:-17);
+ gl.drawArrays(gl.TRIANGLES,0,counts[mode])
+}
+const clamp=z=>Math.min(5,Math.max(.5,z));let pts=new Map();
+function dist(){const [a,b]=pts.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+canvas.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ if(!pts.has(e.pointerId))return;let p=pts.get(e.pointerId),d=pts.size==2?dist():0;
+ pts.set(e.pointerId,[e.clientX,e.clientY]);if(d)zoom=clamp(zoom*dist()/d);
+ else{yaw-=(e.clientX-p[0])*.008;pitch=Math.max(-1.55,Math.min(1.55,pitch+(e.clientY-p[1])*.008))}draw()
+};
+canvas.onpointercancel=canvas.onpointerup=e=>pts.delete(e.pointerId);
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001));draw()};
+let buttons=document.querySelectorAll('[data-mode]');
+buttons.forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);buttons.forEach(k=>k.setAttribute('aria-pressed',String(k==b)));draw()});
+document.querySelector('#reset').onclick=()=>{yaw=.56; pitch=.45; zoom=1;draw()};
+document.querySelector('#less').onclick=()=>{zoom=clamp(zoom/1.22);draw()};
+document.querySelector('#more').onclick=()=>{zoom=clamp(zoom*1.22);draw()};
+window.onresize=draw;draw()
+</script></html>
