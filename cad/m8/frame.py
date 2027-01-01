@@ -93,7 +93,7 @@ def key(yy,slot):
                  [(134-g,yy-11-g),(145,yy-11-g),(145,yy+11+g),(134-g,yy+11+g)],
                  48 if slot else 46,2+g)
 def xpair(s):return [s,s.mirror('YZ')]
-base=prism('Z',-30,[(-140,-140),(140,-140),(140,140),(-140,140)],46,6)
+base=box(0,0,-30,280,280,46)  # square mating corners; outer radii on the side shoes
 cuts=[]
 for s in [-1,1]:
     # The M8 channels are wholly inside two uninterrupted transverse webs.
@@ -125,32 +125,43 @@ for yy in screws:
 base=base.cut(*cuts).clean()
 printable('01_Base',base,[280,280,46])
 
-# Full PETG, no metal columns. The printed toe extends to the base at X=140.
-outside=[(-80,-30),(200,-30),(200,182),(133,182),(119,168),
-         (-13,16),(-72,16),(-80,8)]
-right=prism('X',148,outside,54,3)
-cheek=prism('X',140,[(-80,-30),(138,-30),(138,16),(-72,16),(-80,8)],14,3)
-right=right.fuse(cheek,*[key(yy,False) for yy in ties]).clean()
-for pts in [[(-24,-15),(16,-15),(-4,8)],[(23,-15),(52,-15),(40,21)],
-            [(80,16),(143,16),(143,84)],[(44,46),(76,17),(76,82)],
-            [(87,41),(87,82),(137,132),(137,98)]]:
+# Common front/rear planes at Y=±140 and a continuous 46 mm fascia.
+# Keep the radius only at the exposed front corner of each shoe.
+shoe=box(171,0,-30,62,280,46)
+shoe=shoe.fillet(6,[e for e in shoe.Edges() if e.Center().x>201 and e.Center().y<0 and e.Length()==46])
+back=prism('X',148,[(-78,15),(140,15),(140,182),(77,182),(63,168)],54)
+right=shoe.fuse(back,*[key(yy,False) for yy in ties]).clean()
+# Continue the triangular front truss, leaving a web before the forward foot.
+right=right.cut(window('Y',-140,[(152,-23),(190,-23),(171,7)],19,2))
+for pts in [[(-24,-15),(16,-15),(-4,8)],[(23,-15),(52,-15),(40,12)],
+            [(20,20),(82,20),(82,85)],[(-23,46),(11,20),(11,82)],
+            [(24,41),(24,82),(80,140),(80,100)]]:
     right=right.cut(window('X',139,pts,64,2.3))
-for a,b in [(0,57),(75,127)]:
+for a,b in [(-63,-5),(13,69)]:
     right=right.cut(prism('Z',19,[(162,a),(188,a),(188,b),(162,b)],180,4))
-# The rear column itself is continuous, with slicer reinforcement at the top and root.
-end=prism('X',194.4,[(144,147),(200,147),(200,252),(188,265),(154,265),(144,255)],7.6,3)
-lip=prism('X',178,[(144,145),(153.6,145),(153.6,263),(144,255)],24,2)
+# Rear face of the cap is coplanar with the rear of the shoe.
+end=prism('X',194.4,[(88,147),(140,147),(140,252),(128,265),(98,265),(88,255)],7.6,3)
+lip=prism('X',178,[(88,145),(97.6,145),(97.6,263),(88,255)],24,2)
 right=right.fuse(end,lip).clean()
-right=right.cut(window('X',194.4,[(153,193),(191,193),(183,244)],7.6,3))
+right=right.cut(window('X',194.4,[(97,193),(133,193),(125,244)],7.6,3))
 for yy in ties:right=right.cut(bore(133,203,yy,-10,9.6))
 for yy in screws:right=right.cut(bore(139,203,yy,3,7))
 for xx in [162,183]:
     # Rear insertion of 10x10x5 square nut, thread axis Z. M6 screw from inside beam.
-    right=right.cut(box(xx,185,158.7,10.6,32.2,5.3),cyl(xx,174,152,6.8,31))
+    right=right.cut(box(xx,129,158.7,10.6,32.2,5.3),cyl(xx,118,152,6.8,31))
 # Feet attach to the underside only. M6 insert pockets subject to the actual insert OD.
-for yy in [-45,174]:right=right.cut(cyl(174,yy,-31,8.4,15))
+for yy in [-108,115]:right=right.cut(cyl(174,yy,-31,8.4,15))
 right=right.clean()
 left=right.mirror('YZ')
+for obj in (base,left,right):
+    bb=obj.copy(mesh=False).BoundingBox()
+    print(bb.ymin,bb.ymax,bb.zmin)
+    assert np.allclose([bb.ymin,bb.ymax,bb.zmin],[-140,140,-30],atol=.001)
+for yy in (-139.99,139.99):
+    for side in (-1,1):
+        for x in (139.98,140.02):
+            assert any(o.isInside(V(side*x,yy,0)) for o in (base,left,right))
+print('All 3 parts flush: front -140, rear +140, bottom -30. Seam checks OK.')
 printable('02_Left',left,[68,280,295])
 printable('03_Right',right,[68,280,295])
 with (out/'print.csv').open('w',encoding='utf-8-sig') as f:
@@ -201,15 +212,15 @@ for x,yy in [(-18,-128),(18,-128),(-26,115),(26,115)]:
     add('Drive_nut_%d_%d'%(x,yy),hexnut(x,yy,-35,8,5,4,'Z'),'fast')
     add('Drive_bolt_%d_%d'%(x,yy),cyl(x,yy,-37,5,60).fuse(head(x,yy,23,d=9,h=5)),'bolt')
 # The R01 aluminium beam remains external. Nothing metal inside the printed columns except fixings.
-beam=box(0,174,182,388,40,80).cut(box(0,174,185,390,34,74))
+beam=box(0,118,182,388,40,80).cut(box(0,118,185,390,34,74))
 for x in [-183,-162,162,183]:
-    beam=beam.cut(cyl(x,174,181,6.8,5),cyl(x,174,258,18,5))
-    add('X_nut_%d'%x,box(x,174,159,10,10,5).cut(cyl(x,174,158,6,7)),'fast')
-    add('X_washer_%d'%x,sleeve(x,174,185,14,6.4,1.6),'washer')
-    add('X_bolt_%d'%x,cyl(x,174,156.6,6,30).fuse(head(x,174,186.6,d=10,h=6)),'bolt')
+    beam=beam.cut(cyl(x,118,181,6.8,5),cyl(x,118,258,18,5))
+    add('X_nut_%d'%x,box(x,118,159,10,10,5).cut(cyl(x,118,158,6,7)),'fast')
+    add('X_washer_%d'%x,sleeve(x,118,185,14,6.4,1.6),'washer')
+    add('X_bolt_%d'%x,cyl(x,118,156.6,6,30).fuse(head(x,118,186.6,d=10,h=6)),'bolt')
 add('Beam',beam,'metal')
 cq.exporters.export(beam,str(out/'Beam_388.step'))
-for yy in [-45,174]:
+for yy in [-108,115]:
     sides('Insert_%d'%yy,sleeve(174,yy,-30,8,6,12),'fast')
     sides('Foot_%d'%yy,cyl(174,yy,-52,32,17).fuse(cyl(174,yy,-35,6,16)),'shadow')
     sides('Adjust_%d'%yy,hexnut(174,yy,-35,10,6,5,'Z'),'washer')
@@ -222,12 +233,20 @@ with contextlib.redirect_stdout(io.StringIO()):
     r=runpy.run_path(str(root/'cad/layout.py'))
 for k,(s,_) in r['pieces'].items():
     if k.startswith(('Support_','Beam_','Post_')):continue
-    if k=='Backplate':s=box(0,135,120,110,12,204)
+    # New compact Z concept keeps the spindle on the Y origin with X 56 mm forward.
+    if k.startswith(('X_guide','X_block')):s=s.translate((0,-56,0))
+    if k=='Backplate':s=box(0,80,120,110,10,204)
+    if k=='Z_fixed':s=box(0,59,120,100,32,204)
+    if k=='Z_drive_upper_limit':s=box(0,59,324,44,44,76)
+    if k=='Z_lower_end':s=box(0,59,108.5,20,20,11.5)
+    if k=='Z_slide':s=box(0,40,182,100,6,80)
+    if k=='Frontplate':s=box(0,34,182,100,6,80)
+    if k=='Clamp_assumed':s=box(0,-2,207,90,66,30).cut(cyl(0,0,206,52,32))
     stat=k.startswith('X_guide')
     mat=('rail' if stat else 'metal' if k in ['Backplate','D52_assumed','Clamp_assumed','Z_slide','Frontplate','Neck_limit'] else
          'bright' if k.startswith('X_block') else 'dark' if k in ['Fan_limit','Z_drive_upper_limit','ER11_limit'] else 'alu')
     add(k,s,mat,'Xfixed' if stat else 'XZ')
-print('Baseline upper bodies from R01')
+print('R01 flush: X centre at Y=118, compact Z envelope, spindle axis Y=0')
 # Mesh scene before expensive checks.
 (out/'scene.json').write_text(json.dumps([color,mesh],separators=(',',':')))
 def overlap(a,b):

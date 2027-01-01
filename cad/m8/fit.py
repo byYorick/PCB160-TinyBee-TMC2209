@@ -5,9 +5,9 @@ import cadquery as cq
 import numpy as np
 
 out = Path(__file__).resolve().parent / 'out'
-crop = cq.Solid.makeBox(99, 51, 48, cq.Vector(104,-77,-31))
+crop = cq.Solid.makeBox(99, 51, 47, cq.Vector(104,-77,-31))
 pieces = []
-for name, offset, gap in [('01_Base',(-140,-140,-30),0), ('03_Right',(134,-80,-30),14)]:
+for name, offset, gap in [('01_Base',(-140,-140,-30),0), ('03_Right',(134,-140,-30),14)]:
     obj, = cq.importers.importStep(str(out/(name+'.step'))).solids().vals()
     sample, = obj.translate(offset).intersect(crop).Solids()
     assert sample.isValid() and sample.Volume()>0

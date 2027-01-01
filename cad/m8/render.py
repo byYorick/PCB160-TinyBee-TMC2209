@@ -16,7 +16,7 @@ sc.world=bpy.data.worlds.new('Studio');sc.world.use_nodes=True
 sc.world.node_tree.nodes.get('Background').inputs[0].default_value=(.93,.96,1,1)
 sc.world.node_tree.nodes.get('Background').inputs[1].default_value=.48
 mat={}
-for n,v in dict(colors,floor='#e5e6e5',copper='#d58b57',petg='#046864',bright='#086d69',text='#b6ebd9').items():
+for n,v in dict(colors,floor='#e5e6e5',copper='#d58b57',petg='#046864',bright='#046864',text='#b6ebd9').items():
     m=bpy.data.materials.new(n);m.use_nodes=True
     bs=m.node_tree.nodes.get('Principled BSDF')
     bs.inputs['Base Color'].default_value=tuple((int(v[i:i+2],16)/255)**2.2 for i in [1,3,5])+(1,)
@@ -58,13 +58,13 @@ for name,material,g,vs,fs in parts:
 if mode=='machine':
     for z in [202,242]:
         for x in range(-162,163,25):
-            rod((x,145.6,z),5,1,'dark','Y')
-            rod((x,145,z),3.4,.6,'steel','Y')
+            rod((x,89.6,z),5,1,'dark','Y')
+            rod((x,89,z),3.4,.6,'steel','Y')
     for z in [195,234]:
         for x in [-39,39]:
             rod((x,-35.5,216+(z-214)*.43),7,2,'bolt','Y')
             rod((x,-36.7,216+(z-214)*.43),3,.5,'shadow','Y')
-    for z in [329,392]:block((0,98,z),(59,59,8),'shadow',1.8)
+    for z in [329,392]:block((0,59,z),(45,45,8),'shadow',1.8)
     for z in [157,161,249]:rod((0,0,z),52.5,2,'alu')
     for i in range(14):
         a=i*math.pi/7
@@ -73,7 +73,7 @@ if mode=='machine':
     rod((0,0,292),23,3,'shadow')
     for z in (125,132):rod((0,0,z),24,2,'shadow')
     # Front marking on motor
-    bpy.ops.object.text_add(location=(0,68.2,357),rotation=(math.pi/2,0,0))
+    bpy.ops.object.text_add(location=(0,36.8,357),rotation=(math.pi/2,0,0))
     o=bpy.context.object;o.data.body='PCB 160';o.data.size=8;o.data.align_x='CENTER';o.data.extrude=.05
     o.data.materials.append(mat['text'])
     for i in range(13):
@@ -88,7 +88,7 @@ if mode=='machine':
             rod((x,64,92.68),3.4,.06,'ivory',bevel=0)
             rod((x,64,92.72),1.8,.07,'copper',bevel=0)
     for x in [-1,1]:
-        block((x*52,174,262.4),(84,1,.2),'alu',0)
+        block((x*52,118,262.4),(84,1,.2),'alu',0)
 bpy.ops.mesh.primitive_plane_add(size=5000,location=(0,0,-30.1 if separate else -52.1))
 bpy.context.object.data.materials.append(mat['floor'])
 for pos,power,size in [((-450,-360,650),3180000,360),((320,-500,470),2440000,320),((0,320,590),3800000,240)]:
@@ -96,10 +96,10 @@ for pos,power,size in [((-450,-360,650),3180000,360),((320,-500,470),2440000,320
 bpy.ops.object.camera_add();cam=bpy.context.object;sc.camera=cam;cam.data.type='ORTHO';cam.data.clip_end=5000
 if separate:
     sc.render.resolution_y=1220
-    point(cam,(407,-1050,610),(0,24,107));cam.data.ortho_scale=733
+    point(cam,(407,-1050,610),(0,0,107));cam.data.ortho_scale=733
 elif frame:
-    point(cam,(525,-960,655),(0,16,80));cam.data.ortho_scale=625
+    point(cam,(440,-1000,595),(0,0,94));cam.data.ortho_scale=625
 else:
-    point(cam,(422,-1080,620),(0,19,144));cam.data.ortho_scale=665
+    point(cam,(422,-1080,620),(0,0,158));cam.data.ortho_scale=665
 sc.render.filepath=str(out/(mode+'.png'))
 bpy.ops.render.render(write_still=True)
