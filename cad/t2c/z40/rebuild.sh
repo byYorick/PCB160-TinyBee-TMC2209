@@ -8,6 +8,7 @@ mkdir -p out
 python loads.py | tee out/loads.log
 python clearance.py | tee out/clearance.log
 python drawings.py | tee out/drawings.log
+python blanks.py | tee out/blanks.log
 for view in z drive exploded full; do
     VIEW=$view RES=96 SAMPLES=24 blender -b -t 2 -P render.py
 done

@@ -13,7 +13,7 @@ holes=list(csv.reader((O/'holes.csv').open(encoding='utf-8-sig'),delimiter=';'))
 # tabulated plate origins are the lower left of the unrounded blank, in the indicated plane.
 maps=[('A01','y',-50,172,100,100,0),('A03','y',-50,172,100,100,0),('A09','z',-40,34,80,50,0),
       ('A10','y',-40,120,80,50,0),('A11','y',-40,274,80,50,0),
-      ('A02L','y',-45,126,26,214,0),('A02R','y',19,126,26,214,0),('A08','z',-18,44,36,31,0)]
+      ('A02L','y',-47,126,30,214,0),('A02R','y',17,126,30,214,0),('A08','z',-15,45,30,30,0)]
 navy='#163941';teal='#08766f';orange='#ca571a';blue='#30679e'
 def sheet(name,axis,u0,v0,W,D,R):
     doc=ezdxf.new('R2010');doc.units=4;m=doc.modelspace()
@@ -56,7 +56,7 @@ box(-50,172,50,272,'#e1ebeb',r=0)
 box(-40,120,40,170,'#c7d6db',r=0)
 box(-40,274,40,324,'#c7d6db',r=0)
 for s in (-32,32):
-    box(s-13,126,s+13,340,'#99adb9')
+    box(s-15,126,s+15,340,'#99adb9')
     box(s-6,134.5,s+6,309.5,'#fbfcfc')
     for h in range(147,298,25):ax.add_patch(Circle((s,h),2.6,fc=navy))
     for h in (196,248):
@@ -66,12 +66,12 @@ for s in (-32,32):
             for v in (-10,10):ax.add_patch(Circle((x+s,h+v),1.5,fc='white'))
 box(-4,157,4,287,'#bac9d0')
 for i in range(159,286,2):ax.plot([-4,4],[i,i+1],lw=.45,c=navy)
-for h in [179,265]:box(-16,h-5,16,h+5,teal)
+for h in [179,265]:box(-15,h-5,15,h+5,teal)
 box(-15,208,15,236,'#eda944',r=2)
 for x in (-10,10):
     for h in (214,230):ax.add_patch(Circle((x,h),2,fc=navy))
 for h in (163,281):ax.add_patch(Circle((10,h),2.5,fc=orange))
-box(-18,285,18,305,'#79939e')
+box(-15,285,15,305,'#79939e')
 box(-5,305,5,312,'#eda944')
 box(-9.5,312,9.5,337,teal)
 box(-2.5,337,2.5,346,'#79939e')
@@ -86,20 +86,20 @@ ax=fig.add_axes([.51,.382,.469,.404]);ax.set_aspect('equal');ax.axis('off');ax.s
 box(-57,98,57,106,'#afc4ce')
 for s in (-32,32):
     box(s-22.7,85,s+22.7,98,blue)
-    box(s-13,56,s+13,75,'#97aebb')
-    box(s-6,48,s+6,56,'white')
-    box(s-13.5,43,s+13.5,48,blue)
+    box(s-15,55,s+15,75,'#97aebb')
+    box(s-6,47,s+6,55,'white')
+    box(s-13.5,42,s+13.5,47,blue)
 box(-50,75,50,85,'#d7e4ea')
-box(-50,31,50,43,'#cfdde2')
-box(-46,.5,46,31,'#70a39d')
-box(-46,-34,46,-.5,teal)
+box(-50,30,50,42,'#cfdde2')
+box(-46,.5,46,30,'#70a39d')
+box(-46,-30,46,-.5,teal)
 ax.add_patch(Circle((0,0),26,fc='white',ec=navy,lw=1.5))
 ax.add_patch(Circle((0,59),4,fc='#eda944',ec=navy))
 txt(0,0,'Ø52',sz=12,weight='bold')
-for x,y,t in [(57,98,'Y 98   Грань балки'),(50,85,'Y 85   Каретки X'),(50,75,'Y 75   Задняя плита'),(45,56,'Y 56   Проставки'),(50,43,'Y 43   Каретки Z'),(50,31,'Y 31   Плита A03'),(26,0,'Y 0     Ось фрезы')]:
+for x,y,t in [(57,98,'Y 98   Грань балки'),(50,85,'Y 85   Каретки X'),(50,75,'Y 75   Задняя плита'),(47,55,'Y 55   Проставки'),(50,42,'Y 42   Каретки Z'),(50,30,'Y 30   Плита A03'),(26,0,'Y 0     Ось фрезы')]:
     ax.plot([x,65],[y,y],color=teal,lw=.85)
     ax.text(68,y,t,color=navy,va='center',fontsize=10)
-fig.text(.525,.343,'13 + 10 + 19 + 13 + 12 + 31 = 98 мм',color=teal,weight='bold',fontsize=15)
+fig.text(.525,.343,'13 + 10 + 20 + 13 + 12 + 30 = 98 мм',color=teal,weight='bold',fontsize=15)
 fig.text(.525,.274,'Положение инструмента',color=navy,weight='bold',fontsize=15)
 for i,t in enumerate(['q = 0 в середине хода. Положительное направление вверх.','Программный ход ±20 мм   /   упоры ±24 мм','При вылете 16 мм касание меди на q = −13,4 мм.','Перемещения по X и Y с опущенной фрезой только в поле ±80 мм.']):
     fig.text(.525,.224-.042*i,t,color=navy,fontsize=10.4)
@@ -136,7 +136,7 @@ for x in (-32,32):
 for cx in (-32,32):
     for cz in (202,242):
         ax.add_patch(Rectangle((cx-22.7,cz-13.5),45.4,27,ls='--',lw=.8,edgecolor=orange,facecolor='none'))
-ax.annotate('Зазор 0,7 мм',xy=(13.5,293),xytext=(13.5,312),ha='center',color=orange,fontsize=9,arrowprops=dict(arrowstyle='->',color=orange,lw=.9))
+ax.annotate('Зазор 1,2 мм',xy=(11.5,293),xytext=(11.5,312),ha='center',color=orange,fontsize=9,arrowprops=dict(arrowstyle='->',color=orange,lw=.9))
 txt(142,117,'Оранжевый пунктир — каретки X.',orange,11)
 txt(142,109,'Выступ за край A01 по 4,7 мм. Проверить опору.',orange,10)
 dim(-32,32,113,120,'64')

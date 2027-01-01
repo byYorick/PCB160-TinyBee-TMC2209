@@ -58,13 +58,13 @@ def generate():
                 screw('X','y',xc,ht,78.2,1,3,10,'back')
     for s,k in [(-1,'L'),(1,'R')]:
         xc=32*s
-        bar=block(xc,65.5,233,26,19,214)
-        rail=block(xc,52,222,12,8,175)
+        bar=block(xc,65,233,30,20,214)
+        rail=block(xc,51,222,12,8,175)
         for ht in (181,222,263):
             for xx in (xc-9.5,xc+9.5):
-                bar-=hole('A02'+k,'y',xx,ht,56,75,3.4,'M3',(56,59.2,6))
+                bar-=hole('A02'+k,'y',xx,ht,55,75,3.4,'M3',(55,58.2,6))
                 rear-=hole('A01','y',xx,ht,75,85,3,'M3 tap')
-                screw('bar','y',xx,ht,59.2,1,3,22,'bars')
+                screw('bar','y',xx,ht,58.2,1,3,25,'bars')
         # Bolts enter from +Y, outside the two X guides.
         for sign,heights in [(-1,(135,160)),(1,(284,310))]:
             for ht in heights:
@@ -72,38 +72,38 @@ def generate():
                 ties[sign]-=hole(tie_id[sign],'y',xc,ht,75,85,4.5,'tie M4',(80.5,85,8))
                 screw('tie','y',xc,ht,80.5,-1,4,16,'back')
         for ht in range(147,298,25):
-            bar-=hole('A02'+k,'y',xc,ht,56,69,3,'M3 tap')
-            rail-=cyl('y',xc,52,ht,3.5,10).fuse(cyl('y',xc,50,ht,6,5))
-            screw('rail','y',xc,ht,52.5,1,3,12,'rails')
-        for yy in (61,70):
+            bar-=hole('A02'+k,'y',xc,ht,55,68,3,'M3 tap')
+            rail-=cyl('y',xc,51,ht,3.5,10).fuse(cyl('y',xc,49,ht,6,5))
+            screw('rail','y',xc,ht,51.5,1,3,12,'rails')
+        for yy in (60,70):
             bar-=hole('A02'+k,'z',xc,yy,324,340,4,'M4 tap')
         put('A02'+k,bar,'edge','bars',made=True)
         put('MGN12_'+k,rail,'rail','rails')
     # One-piece slider and split spindle mount
-    slide=block(0,37,222,100,12,100)
+    slide=block(0,36,222,100,12,100)
     for s in (-1,1):
         xc=s*32
         for ht in (196,248):
-            truck=block(xc,48,ht,27,10,45.4,1.7,b.Axis.Y)
-            truck-=block(xc,51,ht,12.4,6,47)
+            truck=block(xc,47,ht,27,10,45.4,1.7,b.Axis.Y)
+            truck-=block(xc,50,ht,12.4,6,47)
             for x in (xc-10,xc+10):
                 for h in (ht-10,ht+10):
-                    truck-=cyl('y',x,44.75,h,3,3.5)
-                    slide-=hole('A03','y',x,h,31,43,3.4,'MGN12H M3',(31,34.2,6))
-                    screw('truck','y',x,h,34.2,1,3,12,'slide',True)
+                    truck-=cyl('y',x,43.75,h,3,3.5)
+                    slide-=hole('A03','y',x,h,30,42,3.4,'MGN12H M3',(30,33.2,6))
+                    screw('truck','y',x,h,33.2,1,3,12,'slide',True)
             put('MGN12H_'+str(xc)+'_'+str(ht),truck,'blue','trucks',True)
-    nut=block(0,58,222,30,30,28,2,b.Axis.Y)-z(0,59,207,237,8.05)
+    nut=block(0,57,222,30,30,28,2,b.Axis.Y)-z(0,59,207,237,8.05)
     H.append(['N01','z',0,59,208,236,8.05,'Tr8x2 RH','','',''])
     for x in (-10,10):
         for h in (214,230):
-            nut-=hole('N01','y',x,h,43,58,4,'M4 tap')
-            slide-=hole('A03','y',x,h,31,43,4.5,'nut M4',(31,35.4,8))
-            screw('nut','y',x,h,35.4,1,4,20,'slide',True)
+            nut-=hole('N01','y',x,h,42,57,4,'M4 tap')
+            slide-=hole('A03','y',x,h,30,42,4.5,'nut M4',(30,34.4,8))
+            screw('nut','y',x,h,34.4,1,4,20,'slide',True)
     put('N01',nut,'gold','nut',True,True)
     # TR nut runs between two physical overtravel stops at +/-24.
     for h in (179,265):
         name='A04_'+str(h)
-        stop=block(0,60,h,32,30,10)-z(0,59,h-6,h+6,12)
+        stop=block(0,60,h,30,30,10)-z(0,59,h-6,h+6,12)
         for x in (-11,11):
             stop-=hole(name,'y',x,h,58,75,4,'M4 tap')
             rear-=hole('A01','y',x,h,75,85,4.5,'stop M4',(80.5,85,8))
@@ -113,39 +113,39 @@ def generate():
     for sign in (-1,1):
         h=222+sign*59
         ties[sign]-=hole(tie_id[sign],'y',10,h,75,85,5,'M5x0.5 sensor tap')
-        put('Hall_'+str(h),cyl('y',10,65,h,4.95,40),'dark','back')
-        slide-=hole('A03','y',10,222+sign*37,39.8,43,5.1,'magnet pocket')
-        put('Magnet_'+str(h),cyl('y',10,41.5,222+sign*37,5,3),'gold','slide',True)
-    saddle=block(0,15.75,215,92,30.5,60,4,b.Axis.Y)-z(0,0,184,246,52)
-    outline=[(-46,-.5),(-46,-24),(-31,-35),(31,-35),(46,-24),(46,-.5)]
+        put('Hall_'+str(h),cyl('y',10,64,h,4.95,40),'dark','back')
+        slide-=hole('A03','y',10,222+sign*37,38.8,42,5.1,'magnet pocket')
+        put('Magnet_'+str(h),cyl('y',10,40.5,222+sign*37,5,3),'gold','slide',True)
+    saddle=block(0,15.25,215,92,29.5,60,4,b.Axis.Y)-z(0,0,184,246,52)
+    outline=[(-46,-.5),(-46,-21),(-31,-30),(31,-30),(46,-21),(46,-.5)]
     cap=b.Pos(0,0,185)*b.extrude(b.Polygon(*outline,align=None),amount=60,dir=(0,0,1))
     cap=cap-z(0,0,184,246,52)
     for s in (-1,1):
         for h in (193,237):
             x=s*33
-            saddle-=hole('A05','y',x,h,.5,31,5.5,'mount M5',(.5,6,9.5))
-            slide-=hole('A03','y',x,h,31,43,5,'M5 tap through')
+            saddle-=hole('A05','y',x,h,.5,30,5.5,'mount M5',(.5,6,9.5))
+            slide-=hole('A03','y',x,h,30,42,5,'M5 tap through')
             screw('mount','y',x,h,6,1,5,35,'saddle',True)
         for h in (204,226):
             x=s*36
             saddle-=hole('A05','y',x,h,.5,22,5,'clamp M5 tap')
-            cap-=hole('A06','y',x,h,-35,-.5,5.5,'clamp M5',(-36,-20,10))
+            cap-=hole('A06','y',x,h,-30,-.5,5.5,'clamp M5',(-30,-20,10))
             screw('cap','y',x,h,-20,1,5,35,'cap',True)
     put('A03',slide,'alu','slide',True,True)
     put('A05',saddle,'edge','saddle',True,True)
     put('A06',cap,'green','cap',True,True)
     # Fixed DB pair above the working thread. Bottom end free.
-    support=block(0,59.5,293,36,31,16)
+    support=block(0,60,293,30,30,16)
     support-=hole('A07','z',0,59,285,301,13,'bearing shoulder',(289,301,17))
-    lid=block(0,59.5,303,36,31,4)-hole('A08','z',0,59,301,305,13,'clearance')
+    lid=block(0,60,303,30,30,4)-hole('A08','z',0,59,301,305,13,'clearance')
     for s in (-1,1):
-        x=s*13.5
-        for h in (288.75,297.25):
+        x=s*11.5
+        for h in (288.5,297.5):
             support-=hole('A07','y',x,h,57,75,4,'M4 tap')
             ties[1]-=hole('A11','y',x,h,75,85,4.5,'bearing M4',(80.5,85,7.8))
             screw('support','y',x,h,80.5,-1,4,20,'back')
-        for yy in (48,70):
-            x2=s*9
+        for yy in (49,70):
+            x2=s*6.5
             lid-=hole('A08','z',x2,yy,301,305,3.4,'lid M3')
             support-=hole('A07','z',x2,yy,290,301,3,'M3 tap')
             screw('lid','z',x2,yy,305,-1,3,12,'bearing')
@@ -163,15 +163,15 @@ def generate():
     bridge=block(0,59,344,80,50,8)
     bridge-=hole('A09','z',0,59,340,348,23,'pilot')
     for s in (-1,1):
-        for yy in (61,70):
+        for yy in (60,70):
             bridge-=hole('A09','z',s*32,yy,340,348,4.5,'tower M4',(343.5,348,8))
             screw('bridge','z',s*32,yy,343.5,-1,4,16,'bridge')
     motor=block(0,59,368,42.3,42.3,40,4)
     for x in (-15.5,15.5):
         for y in (43.5,74.5):
             motor-=z(x,y,347,354,3)
-            bridge-=hole('A09','z',x,y,340,348,3.5,'motor M3')
-            screw('motor','z',x,y,340,1,3,12,'bridge')
+            bridge-=hole('A09','z',x,y,340,348,3.5,'motor M3',(340,343.2,6.2))
+            screw('motor','z',x,y,343.2,1,3,8,'bridge')
     put('A09',bridge,'alu','bridge',made=True)
     put('NEMA17',motor,'dark','motor')
     put('pilot',z(0,59,346,348,22),'alu','motor')

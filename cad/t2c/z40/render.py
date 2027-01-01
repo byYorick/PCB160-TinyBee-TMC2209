@@ -89,7 +89,7 @@ for name,m,g,mob,vs,fs in parts:
 for x in (-32,32):
     for h in (196,248):
         for side in (-1,1):
-            bar(Vector((x,45.45,h+side*20.8))+offset('trucks',True),(26,5.25,2.4),'seal')
+            bar(Vector((x,44.45,h+side*20.8))+offset('trucks',True),(26,5.25,2.4),'seal')
 for i in range(61):
     rod((0,59,160+i*2),8.06,.55,'edge')
 for i in range(5):rod(Vector((0,59,320+2*i))+offset('drive'),19.12,.7,'black')
@@ -106,7 +106,7 @@ if not drive:
         a=i*pi/8
         bar(sp+Vector((cos(a)*19,sin(a)*19,297.16)),(13,3,.32),'black',a)
         bar(sp+Vector((cos(a)*27.96,sin(a)*27.96,279)),(.3,3,20),'black',a)
-    label('P C B   1 6 0',offset('cap',True)+Vector((0,-35.08,215)),6.8)
+    label('P C B   1 6 0',offset('cap',True)+Vector((0,-30.08,215)),6.8)
 def orient(obj,loc,at):
     obj.location=loc;obj.rotation_euler=(Vector(at)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
 at=(0,35,255)
