@@ -4,7 +4,7 @@ from pathlib import Path
 from collections import Counter
 with Path(__file__).with_name('parts.csv').open(encoding='utf-8-sig',newline='') as f:
     header,*rows=csv.reader(f)
-assert len(header)==18 and len(rows)==51
+assert len(header)==18 and len(rows)==53
 items={r[0]:r for r in rows}
 assert len(items)==len(rows)
 for row in rows:
@@ -28,6 +28,7 @@ def total(label,codes):
 print('R01. Цены известных строк без доставки, адаптации и работ.')
 total('A','Z01 A01 A02 A03 S01')
 total('B','Z01 B01 B02 S01')
+print('Y09 и Y10 — текущий привод Y, оценка ожидает обмера. Y-A и Y-B ниже относятся к архиву.')
 total('Y-A','Y01 Y02 Y03 Y05')
 total('Y-B','Y01 Y02 Y04 Y05')
 print('Добавочный материал ПОМ-С, руб.',total('Две','P02')-total('Одна','P01'))

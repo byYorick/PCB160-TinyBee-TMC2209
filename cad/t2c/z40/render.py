@@ -7,7 +7,8 @@ from math import sin,cos,pi
 D=Path(__file__).resolve().parent
 O=D/'out'
 mode=os.getenv('VIEW','z')
-detail=mode=='xdrive'; rear=mode=='rear'; portal=mode in ('profiles','rear','xdrive'); full=mode in ('full','profiles','rear','xdrive'); explode=mode=='exploded'; drive=mode=='drive'
+yview=mode in ('ydrive','ybase','ymount')
+detail=mode=='xdrive'; rear=mode=='rear'; portal=yview or mode in ('profiles','rear','xdrive'); full=yview or mode in ('full','profiles','rear','xdrive'); explode=mode=='exploded'; drive=mode=='drive'
 palette,parts=json.loads((O/'mesh.json').read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -32,7 +33,7 @@ for name,v in {**old,**palette,'floor':'#e9edef','ink':'#e1fff6','bronze':'#8747
     bs.inputs['Metallic'].default_value=.73 if metal else .12
     bs.inputs['Roughness'].default_value=.28 if metal else .41
     mat[name]=m
-shifts={'back':(0,215,0),'bars':(0,138,0),'rails':(0,88,0),'trucks':(0,37,0),'nut':(0,-38,0),
+shifts={'xnut':(0,244,0),'back':(0,215,0),'bars':(0,138,0),'rails':(0,88,0),'trucks':(0,37,0),'nut':(0,-38,0),
         'stops':(0,0,0),'bearing':(0,0,0),'screw':(0,0,0),'drive':(0,0,12),'bridge':(0,0,28),
         'motor':(0,0,48),'slide':(0,-85,0),'saddle':(0,-144,0),'spindle':(0,-205,0),'cap':(0,-280,0)}
 def offset(g,mob=False):
@@ -63,11 +64,33 @@ def label(t,loc,size):
     tx=bpy.data.curves.new('Mark','FONT');tx.body=t;tx.size=size;tx.align_x='CENTER';tx.align_y='CENTER'
     ob=bpy.data.objects.new('Mark',tx);sc.collection.objects.link(ob);ob.location=loc
     ob.rotation_euler.x=pi/2;tx.materials.append(mat['ink'])
+def yscrew():
+    # Nominal Tr8x2 profile for illustration only. The STEP uses a pitch envelope.
+    rod((0,-131,43),6,12,'steel','y')
+    rod((0,130.5,43),6,23,'steel','y')
+    rod((0,152.5,43),5,21,'steel','y')
+    rod((0,-3,43),5.65,244,'edge','y')
+    rod((0,117,43),8,4,'steel','y')
+    vs=[];fs=[]
+    for i in range(119*40+1):
+        a=2*pi*i/40
+        for r,off in [(2.8,-.72),(4,-.38),(4,.38),(2.8,.72)]:
+            vs.append((r*cos(a),-124+i/20+off,43-r*sin(a)))
+        for j in range(3):
+            k=i*4+j
+            if i:fs.append((k-4,k,k+1,k-3))
+    mesh('Tr8x2',vs,fs,'steel')
 if full:
     for name,m,g,vs,fs in context:
+        if yview:
+            if not name.startswith(('YD_','Drive_')) and not (mode=='ybase' and name.startswith(('Rail_','Profile_','Y_','01_Base'))):continue
+            if mode=='ymount' and name.startswith(('YD_Front','YD_Nut','Drive_','YD_Anchor_Front')):continue
+        if name=='YD_Tr8' and not rear and not detail:
+            yscrew()
+            continue
         if detail and not name.startswith(('X_Tr8','X_70','X_606','X_Housing','X_Cover','X_Lid','X_Coupler','X_Shim','X_Ext','X_Elbow','X_Flange','X_NEMA','X_Pilot','X_Motor','X_Lock','X_Spacer','X_Collar','X_Cheek_1')):continue
         if rear and not (name.startswith('X_') and not name.startswith('X_block')):continue
-        if portal and not (name.startswith(('X_','Profile_','Rail_','Y_','01_Base','02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')) and not name.startswith('X_block')):continue
+        if portal and not yview and not (name.startswith(('YD_','Drive_','X_','Profile_','Rail_','Y_','01_Base','02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')) and not name.startswith('X_block')):continue
         if g=='XZ' and not name.startswith('X_block'):continue
         mesh(name,vs,fs,m,.6 if m in ('petg','bright') else .28)
     for s in (() if portal else (-1,1)):
@@ -81,6 +104,7 @@ if full:
                     rod((xx,yy,92.68),4,.07,'bronze')
                     rod((xx,yy,92.76),2.6,.06,'copper')
 for name,m,g,mob,vs,fs in parts:
+    if yview:continue
     if portal and name!='XN' and not name.startswith('travelnut_'):continue
     if drive and g in ('spindle','cap','saddle','slide'):continue
     disp=offset(g,mob)
@@ -111,7 +135,10 @@ if not portal:
 def orient(obj,loc,at):
     obj.location=loc;obj.rotation_euler=(Vector(at)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
 at=(0,35,255)
-if detail:pos,at,width,w,h=(-220,-830,680),(212,117,247),226,1550,1090
+if mode=='ydrive':pos,at,width,w,h=(970,-405,660),(0,48,27),448,1850,1030
+elif mode=='ymount':pos,at,width,w,h=(735,-370,690),(0,166,35),198,1470,1070
+elif mode=='ybase':pos,at,width,w,h=(830,-620,890),(0,23,15),515,1470,1120
+elif detail:pos,at,width,w,h=(-220,-830,680),(212,117,247),226,1550,1090
 elif rear:pos,at,width,w,h=(455,1200,515),(45,118,245),550,1540,730
 elif portal:pos,at,width,w,h=(635,-1060,730),(30,0,120),650,1340,1050
 elif full:pos,at,width,w,h=(505,-1150,660),(30,0,157),680,1280,1190

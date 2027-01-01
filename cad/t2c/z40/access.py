@@ -44,18 +44,41 @@ for n in A:
     if n.startswith('Y_PadBolt_'):check(n,'z',-1,4,lambda k:k.startswith(('Y_Riser','Profile_')))
     if n.startswith('X_LowM5_'):check(n,'y',1,3,pre)
     if n.startswith('X_M3_'):check(n,'y',-1,2.5,pre)
+    if n.startswith('YD_Anchor_'):check(n,'z',1,4,lambda k:pre(k) and not k.startswith('X_'))
+    if n.startswith('YD_NutBolt_'):check(n,'z',1,3,lambda k:k in ('Table_215x210','YD_Nut'))
+    if n.startswith('YD_MotorBolt_'):check(n,'y',-1,2.5,lambda k:k.startswith(('YD_Flange','YD_Motor','YD_Pilot','YD_Shaft')))
+    if n.startswith('YD_LinkBolt_'):check(n,'y',1,4,pre)
+    if n.startswith('YD_CapBolt_'):
+        check(n,'y',1 if 'Rear' in n else -1,2.5,lambda k:k.startswith(('YD_Front','YD_Rear','YD_Anchor','YD_Tr8','YD_Inner','YD_Outer','YD_Lock')))
     if n.startswith('Rail_bolt_'):check(n,'z',-1,4,pre)
     if n.startswith('Y_M3_'):check(n,'z',1,2.5,lambda k:pre(k) and not k.startswith('X_'))
 print('Straight 120 mm hex shaft, across corners plus 0.3 mm on diameter:',checks,'positions. Conflicts:',bad,flush=True)
-assert checks==201 and not bad
-tested=0
+assert checks==223 and not bad
+tested=0;shaft_checks=0
 for n,c in A.items():
     if g[n]!='Y':continue
     for obj in c.solids():
         a=box(obj)+np.array([[0,-90,0],[0,90,0]])
         for key in A:
-            if key.startswith(('Y_Riser_','Y_Top','Y_FootNut_','Profile_','Y_PadBolt_','Rail_bolt_','X_2040_','X_Web','X_Cheek','X_Foot')) and overlap(a,BB[key]):
+            if g[key]=='Y':continue
+            if key=='YD_Tr8' and n=='YD_Nut':
+                for shift in (-90,-80,0,80,90):
+                    moved=b.Pos(0,shift,0)*obj
+                    assert vol(moved,A[key])<.0001 and abs(moved.distance_to(A[key])-.025)<.0001
+                    shaft_checks+=1
+                continue
+            if key.startswith(('YD_','Drive_','Y_Riser_','Y_Top','Y_FootNut_','Profile_','Y_PadBolt_','Rail_bolt_','X_2040_','X_Web','X_Cheek','X_Foot')) and overlap(a,BB[key]):
                 sweep=b.Pos(*a.mean(axis=0))*b.Box(*(a[1]-a[0]))
                 assert vol(sweep,A[key])<.0001,(n,key)
             tested+=1
 print('Swept Y moving solids at +/-90 versus new profile supports, no collisions; total bounding-box candidates',tested)
+
+assert shaft_checks==5
+assert np.isclose(BB['Table_215x210'][0,2],69)
+for key in ('YD_Front','YD_Rear','YD_Flange','YD_Motor','YD_Coupler'):
+    print(key,'minimum vertical clearance to table underside mm',round(69-BB[key][1,2],3))
+for dy,key in ((90,'YD_Rear'),(-90,'YD_Front')):
+    gap=(b.Pos(0,dy,0)*A['YD_Nut']).distance_to(A[key])
+    print('Y',dy,'nut clearance mm',round(gap,3))
+    assert gap>7.99
+print('Thread envelope sampled at',shaft_checks,'positions. Check physical backlash on a prototype.')

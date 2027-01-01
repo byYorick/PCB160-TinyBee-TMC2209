@@ -26,14 +26,18 @@ pal,full=json.loads(gzip.decompress((O/'2040'/'scene.json.gz').read_bytes()))
 for name,m,g,vs,fs in full:
     if g=='XZ' and not name.startswith('X_block'):continue
     group='machine'
-    if name.startswith(('Profile_','X_2040_')):group='profile'
+    if name.startswith('YD_Nut'):group='nutY'
+    elif name.startswith(('YD_','Drive_')):group='driveY'
+    elif g=='Y':group='tableY'
+    elif name.startswith(('Profile_','X_2040_')):group='profile'
     elif name.startswith('X_block'):group='truckX'
     elif name.startswith(('X_Tr8','X_70','X_606','X_Housing','X_Cover','X_Lid','X_Coupler','X_Shim','X_Ext','X_Elbow','X_Flange','X_NEMA','X_Pilot','X_Motor','X_Lock','X_Spacer','X_Collar')):group='driveX'
     elif name.startswith('X_'):group='portal'
-    elif name.startswith(('Rail_','Y_','01_Base','02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')):group='bed'
+    elif name.startswith(('Rail_','Y_','01_Base')):group='baseY'
+    elif name.startswith(('02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')):group='bed'
     add(group,False,vs,fs,pal[m])
 buf=io.BytesIO()
-pic=Image.open(O/'profiles.png').convert('RGB');pic.thumbnail((820,1120));pic.save(buf,format='JPEG',quality=90)
+pic=Image.open(O/'ybase.png').convert('RGB');pic.thumbnail((820,1120));pic.save(buf,format='JPEG',quality=90)
 s=(D/'viewer.html').read_text().replace('POSTER',base64.b64encode(buf.getvalue()).decode())
 s=s.replace('MESHDATA',base64.b64encode(gzip.compress(raw,compresslevel=5,mtime=0)).decode())
 (O/'PCB160-Z40.html').write_text(s.replace('RUNDATA',json.dumps(runs)))

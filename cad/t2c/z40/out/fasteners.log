@@ -1,4 +1,4 @@
-Joint list: 347 screws including 106 on Z and XN, excluding electrical accessories
+Joint list: 355 screws including 106 on Z and XN, excluding electrical accessories
 X_PlateBolt_ 28 head recess mm 0.2
 Y_TopBolt_ 24 head recess mm 0.2
 Y_PadBolt_ 20 head recess mm 1.0
@@ -13,7 +13,10 @@ X_EndM5_ 10 head recess mm 1.0
 X_FootM5_ 4 head recess mm 0.5
 X_bolt_ 4 head recess mm 0.4
 M3_carriages 1 head recess mm 0.3
-M4_holder 1 head recess mm 0.5
+YD_NutBolt_ 2 head recess mm 0.5
+YD_MotorBolt_ 4 head recess mm 0.2
+YD_LinkBolt_ 4 head recess mm 1.0
+YD_Anchor_ 4 head recess mm 3.0
 M4_pad 1 head recess mm 0.5
 travelnut_ 4 head recess mm 0.5
 X_M3x 16 head recess mm 0.2

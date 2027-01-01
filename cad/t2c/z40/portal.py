@@ -47,10 +47,10 @@ def piece(name,shape,mat='spacer',g='Xfixed'):
     put(name,shape,mat,g)
     write_step(shape,OUT/(name+'.step'))
 def drill(o,ax,x,y,h,d,t):return o-cyl(ax,x,y,h,d,t)
-def fast(n,x,y,h,d,L,direction):
+def fast(n,x,y,h,d,L,direction,g='Xfixed'):
     # head bearing plane at x,y,h. Direction points from head to tip.
     rot={'-x':(0,90,0),'+x':(0,-90,0),'+y':(90,0,0),'-y':(-90,0,0)}
-    put(n,b.Pos(x,y,h)*b.Rot(*rot[direction])*screw(d,L),'dark')
+    put(n,b.Pos(x,y,h)*b.Rot(*rot[direction])*screw(d,L),'dark',g)
 def shaft(a,e,d):return cyl('x',(a+e)/2,113,247,d,e-a)
 def sleeve(n,a,e,d,inner,m='steel'):
     put('X_'+n,shaft(a,e,d)-shaft(a-1,e+1,inner),m)
@@ -105,6 +105,64 @@ def drive(cheeks):
         piece(n,obj,m)
     put('X_NEMA17',motor,'black');put('X_Pilot',shaft(248,250,22),'metal')
     put('X_MotorShaft',shaft(225,248,5),'steel')
+Y_OLD={'02_Motor_mount','NEMA17','Motor_screws','T8x2','03_Guard','04_Nut_bracket','Brass_nut','Nut_screws','M4_holder'}
+def ydrive():
+    # Coordinates in assembly mm. Y increases towards the motor.
+    def shaft(lo,hi,d):return cyl('y',0,(lo+hi)/2,43,d,hi-lo)
+    def fixed(n,obj,mat='steel'):put('YD_'+n,obj,mat,'Yfixed')
+    def part(n,obj,mat='web',g='Yfixed'):piece('YD_'+n,obj,mat,g)
+    spindle=shaft(-137,-125,6).fuse(shaft(-125,119,8),shaft(119,142,6),shaft(142,163,5))
+    part('Tr8',spindle,'rail')
+    for n,a,e,d in [('606ZZ',-136,-130,17),('Inner',119,121,9),('706A',121,127,17),
+                    ('706B',127,133,17),('Outer',133,137.5,9),('LockM6',137.5,142,11)]:
+        fixed(n,shaft(a,e,d)-shaft(a-1,e+1,6))
+    fixed('Coupler',shaft(152,177,19)-shaft(151,178,5),'teal')
+    # One bronze nut, directly bolted to the existing table.
+    nut=rect(0,0,51,46,20,36)-shaft(-11,11,8.05)
+    for x in (-18,18):
+        nut-=cyl('z',x,0,61.5,4,17)
+        put(f'YD_NutBolt_{x}',b.Pos(x,0,76.5)*screw(4,20),'dark','Y')
+    part('Nut',nut,'brass','Y')
+    # Keep the original through holes, lower washers and nuts of R01.
+    for side in ('Front','Rear'):
+        rear=side=='Rear'
+        w,t,face,sign,anchor,spacing=(80,25,133,1,115,26) if rear else (50,20,-136,-1,-128,18)
+        blockY=rect(0,face-sign*t/2,38.5,w,t,45)-shaft(-140,140,13)
+        blockY-=shaft(121,134,17) if rear else shaft(-137,-130,17)
+        lid=rect(0,face+sign*2,43,26,4,26)
+        lid-=shaft(132,138,12) if rear else shaft(-138,-135,12)
+        for x in [-spacing,spacing]:
+            blockY=blockY-cyl('z',x,anchor,39,5.5,48)-cyl('z',x,anchor,57.5,9.5,9)
+            fixed(f'Anchor_{side}_{x}',b.Pos(x,anchor,53)*screw(5,90),'dark')
+        for x in (-9,9):
+            for z in (36.5,49.5):
+                lid-=cyl('y',x,face+sign*2,z,3.4,6)
+                blockY-=cyl('y',x,face-sign*5,z,3,12)
+                fast(f'YD_CapBolt_{side}_{x}_{z}',x,face+4*sign,z,3,12,'-y' if rear else '+y','Yfixed')
+        if rear:
+            for x in (-34,34):
+                for z in (30,50):blockY-=cyl('y',x,125,z,5,18)
+        part(side,blockY)
+        part(side+'Cap',lid,'alu')
+    flange=rect(0,187,41,80,8,50)-shaft(182,192,23)
+    motor=block(0,215,43,42.3,48,42.3,3,b.Axis.Y)
+    for x in (-34,34):
+        link=rect(x,158,40,12,50,30)
+        for z in (30,50):
+            link-=cyl('y',x,158,z,5.5,52)
+            flange=flange-cyl('y',x,187,z,5.5,10)-cyl('y',x,188.5,z,9.5,7)
+            fast(f'YD_LinkBolt_{x}_{z}',x,185,z,5,65,'-y','Yfixed')
+        part('Link_'+str(x),link,'alu')
+    for x in (-15.5,15.5):
+        for z in (27.5,58.5):
+            motor-=cyl('y',x,193.5,z,3,6)
+            flange=flange-cyl('y',x,187,z,3.5,10)-cyl('y',x,184.1,z,6.2,4.2)
+            fast(f'YD_MotorBolt_{x}_{z}',x,186.2,z,3,8,'+y','Yfixed')
+    part('Flange',flange,'spacer')
+    fixed('Motor',motor,'black')
+    fixed('Pilot',shaft(189,191,22),'metal')
+    fixed('Shaft',shaft(166,189,5))
+
 def build():
     P.clear();data.clear()
     prof=b.Rot(90,0,0)*extrusion(388)
@@ -179,9 +237,10 @@ def build():
         piece(f'X_Foot_{s}',foot)
         cheeks[s]=post
     drive(cheeks)
+    ydrive()
     for s,post in cheeks.items():piece(f'X_Cheek_{s}',post)
     print('Portal members',len(P),flush=True)
-def omit(n):return n=='Beam' or n in P or n.startswith(('X_block_','X_guide_')) or n.startswith(('X_washer_','Rail_screws_'))
+def omit(n):return n in Y_OLD or n.startswith('Drive_bolt_') or n=='Beam' or n in P or n.startswith(('X_block_','X_guide_')) or n.startswith(('X_washer_','Rail_screws_'))
 def mesh_export():
     entries=[r for r in source if not omit(r[0])]
     for n,obj in P.items():
@@ -240,5 +299,6 @@ def generate():
         print(path.name,len(chk.solids()),'solids, readback OK',flush=True)
     save(OUT/'Portal_2040.step',[o for n,o in A.items() if n.startswith('X_') and not n.startswith('X_block')])
     save(OUT/'Four_profiles.step',[o for n,o in P.items() if n.startswith(('X_2040','Profile_'))])
+    save(OUT/'Y_Drive.step',[o for n,o in A.items() if n.startswith(('YD_','Drive_washer_','Drive_nut_'))])
     save(OUT/'Context.step',A.values())
 if __name__=='__main__':generate()
