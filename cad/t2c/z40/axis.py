@@ -47,29 +47,37 @@ def ring(a,e,od,id):
 def generate():
     P.clear();H.clear();custom.clear()
     # rear face of X truck at Y85. Hole groups on the four X trucks.
-    rear=block(0,80,222,100,10,100)
-    # Continuous bars carry the rails. End ties clear the one-piece X mount by 2 mm.
-    ties={-1:block(0,80,145,80,10,50),1:block(0,80,299,80,10,50)}
-    tie_id={-1:'A10',1:'A11'}
+    # Two equal blanks joined by both continuous Z rail bars. The nut sits on the upper plate.
+    rear={-1:block(0,80,180,100,10,100),1:block(0,80,282,100,10,100)}
+    ids={-1:'A01',1:'A12'}
+    def level(h):return 1 if h>231 else -1
+    for x in (-10,10):
+        for h in (240,254):
+            rear[1]-=hole('A12','y',x,h,75,85,4.5,'X nut M4',(75,79.5,8))
+            screw('travelnut','y',x,h,79.5,1,4,16,'back')
+    xb=block(0,104,247,30,38,24,1.5,b.Axis.Y)-cyl('x',0,113,247,8.05,32)
+    for x in (-10,10):
+        for h in (240,254):xb-=hole('XN','y',x,h,85,99,4,'M4 tap')
+    put('XN',xb,'gold','xnut',False,True)
     for sx in (-1,1):
         for xc in (22*sx,42*sx):
-            for ht in (192,212,232,252):
-                rear-=hole('A01','y',xc,ht,75,85,3.4,'X M3', (75,78.2,6))
+            for ht in (202,222,272,292):
+                rear[level(ht)]-=hole(ids[level(ht)],'y',xc,ht,75,85,3.4,'X M3', (75,78.2,6))
                 screw('X','y',xc,ht,78.2,1,3,10,'back')
     for s,k in [(-1,'L'),(1,'R')]:
         xc=32*s
         bar=block(xc,65,233,30,20,214)
         rail=block(xc,51,222,12,8,175)
-        for ht in (181,222,263):
+        for ht in (181,212,262,302):
             for xx in (xc-9.5,xc+9.5):
                 bar-=hole('A02'+k,'y',xx,ht,55,75,3.4,'M3',(55,58.2,6))
-                rear-=hole('A01','y',xx,ht,75,85,3,'M3 tap')
+                rear[level(ht)]-=hole(ids[level(ht)],'y',xx,ht,75,85,3,'M3 tap')
                 screw('bar','y',xx,ht,58.2,1,3,25,'bars')
         # Bolts enter from +Y, outside the two X guides.
-        for sign,heights in [(-1,(135,160)),(1,(284,310))]:
+        for sign,heights in [(-1,(140,160)),(1,(252,315))]:
             for ht in heights:
                 bar-=hole('A02'+k,'y',xc,ht,61,75,4,'M4 tap')
-                ties[sign]-=hole(tie_id[sign],'y',xc,ht,75,85,4.5,'tie M4',(80.5,85,8))
+                rear[sign]-=hole(ids[sign],'y',xc,ht,75,85,4.5,'tie M4',(80.5,85,8))
                 screw('tie','y',xc,ht,80.5,-1,4,16,'back')
         for ht in range(147,298,25):
             bar-=hole('A02'+k,'y',xc,ht,55,68,3,'M3 tap')
@@ -106,13 +114,13 @@ def generate():
         stop=block(0,60,h,30,30,10)-z(0,59,h-6,h+6,12)
         for x in (-11,11):
             stop-=hole(name,'y',x,h,58,75,4,'M4 tap')
-            rear-=hole('A01','y',x,h,75,85,4.5,'stop M4',(80.5,85,8))
+            rear[level(h)]-=hole(ids[level(h)],'y',x,h,75,85,4.5,'stop M4',(80.5,85,8))
             screw('stop','y',x,h,80.5,-1,4,20,'back')
         put(name,stop,'green','stops',made=True)
     # Sensors in the gaps beside the screw, outside the X beam height.
     for sign in (-1,1):
         h=222+sign*59
-        ties[sign]-=hole(tie_id[sign],'y',10,h,75,85,5,'M5x0.5 sensor tap')
+        rear[sign]-=hole(ids[sign],'y',10,h,75,85,5,'M5x0.5 sensor tap')
         put('Hall_'+str(h),cyl('y',10,64,h,4.95,40),'dark','back')
         slide-=hole('A03','y',10,222+sign*37,38.8,42,5.1,'magnet pocket')
         put('Magnet_'+str(h),cyl('y',10,40.5,222+sign*37,5,3),'gold','slide',True)
@@ -142,7 +150,7 @@ def generate():
         x=s*11.5
         for h in (288.5,297.5):
             support-=hole('A07','y',x,h,57,75,4,'M4 tap')
-            ties[1]-=hole('A11','y',x,h,75,85,4.5,'bearing M4',(80.5,85,7.8))
+            rear[1]-=hole('A12','y',x,h,75,85,4.5,'bearing M4',(80.5,85,7.8))
             screw('support','y',x,h,80.5,-1,4,20,'back')
         for yy in (49,70):
             x2=s*6.5
@@ -150,8 +158,7 @@ def generate():
             support-=hole('A07','z',x2,yy,290,301,3,'M3 tap')
             screw('lid','z',x2,yy,305,-1,3,12,'bearing')
     for sign in (-1,1):
-        put(tie_id[sign],ties[sign],'alu','back',made=True)
-    put('A01',rear,'alu','back',made=True)
+        put(ids[sign],rear[sign],'alu','back',made=True)
     put('A07',support,'edge','bearing',made=True)
     put('A08',lid,'alu','bearing',made=True)
     for lo,hi,od,ident,m in [(287,289,9,'spacer1','silver'),(289,295,17,'706a','rail'),(295,301,17,'706b','rail'),(301,305.5,9,'spacer2','silver'),(305.5,310,11,'lock_M6','gold')]:

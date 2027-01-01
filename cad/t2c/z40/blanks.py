@@ -11,9 +11,9 @@ def dims(n):return tuple(float(parts[n][k]) for k in 'XYZ')
 al='Al 6082-T6'
 # Stock is given in purchase order, not necessarily assembly XYZ. Round bar uses bounding square.
 groups=[
-('A01',al,(100,100,10),'Плита','Каретки X, упоры, проставки'),
+('A01 A12',al,(100,100,10),'Плита','Каретки X, упоры, проставки'),
 ('A03',al,(100,100,12),'Плита','Каретки Z, гайка и хомут'),
-('A10 A11',al,(80,50,10),'Плита','Две разные схемы отверстий'),
+('XN','Бронза антифрикционная',(30,40,30),'Полоса','30×38×24, Tr8×2 по X и четыре М4 с передней стороны'),
 ('A09',al,(80,50,8),'Плита','Цековки М3 снизу, М4 сверху'),
 ('A02L A02R',al,(30,20,220),'Полоса','Торцевать до 214. Проверить обе опорные поверхности в паре'),
 ('A04_179 A04_265',al,(30,10,35),'Полоса','Торцевать до 30, проход Ø12, две резьбы M4'),
@@ -52,14 +52,14 @@ def rail_bar(key,x0):
         a.append([side,x,y,z,desc,depth])
     return a
 rows=rail_bar('A02L',-47)
-assert rows==rail_bar('A02R',17) and len(rows)==19
+assert rows==rail_bar('A02R',17) and len(rows)==21
 assert [r[3] for r in rows if r[4]=='М3']==list(range(21,172,25))
 assert [r[2] for r in rows if r[0]=='Верх']==[5,15]
 with (O/'A02.csv').open('w',encoding='utf-8-sig',newline='') as f:
     w=csv.writer(f,delimiter=';',lineterminator='\n')
     w.writerow(['Сторона','X от левой грани','Y от плоскости рельса','Z от низа','Тип','Глубина CAD, мм'])
     w.writerows(rows)
-print('A02L/R identical local hole patterns, 19 positions each. Edge at counterbore 2.5 mm.')
+print('A02L/R identical local hole patterns, 21 positions each. Edge at counterbore 2.5 mm.')
 cad=Counter(m[1].replace('x','×') for n in parts if (m:=re.search(r'_(M[345]x\d+)_',n)))
 bom=Counter()
 for r in read(D/'BOM.csv'):
@@ -88,7 +88,7 @@ def dot(x,y,r,color,fill='white'):
 label(0,139,'PCB160    /    Z40      •      A02 L + R',teal,14,True)
 label(0,125,'Проставки рельсов из полосы 30 × 20 мм',ink,22,True)
 label(0,113,'Две одинаковые детали. Длина после торцевания 214 мм. Все размеры в мм.',ink,12)
-label(0,100,'Вид со стороны рельса    ·    7 резьб М3 и 6 отверстий под винты М3',teal,12,True)
+label(0,100,'Вид со стороны рельса    ·    7 резьб М3 и 8 отверстий под винты М3',teal,12,True)
 rect(0,59,214,30)
 edge(0,214,53,'214')
 ax.plot([0,214],[74,74],ls='--',color=teal,lw=.7)

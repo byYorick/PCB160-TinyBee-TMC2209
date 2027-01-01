@@ -77,6 +77,9 @@ for n,obj in Z.items():
         if groups[key]=='Y':
             wb=wb+np.array([[0,-90,0],[0,90,0]])
         if not overlap(hull,wb): continue
+        if n=='XN' and key=='X_Tr8':
+            for x in [-90,-80,0,80,90]:test(n,b.Pos(x,0,0)*obj,key,other,'thread fit')
+            continue
         if n=='tool' and groups[key]=='Y':
             if key in ('FR4_blank','POM_spoilboard'):
                 print('Intended/conditional tool envelope',key,'CAM must limit depth')

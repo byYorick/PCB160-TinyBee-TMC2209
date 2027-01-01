@@ -8,13 +8,13 @@ def estimate():
     mass=[];centres=[]
     for n,m,g,vs,fs in items:
         if not n.startswith('X_') or n.startswith('X_block'):continue
-        rho=2.7 if m in ('spacer','profile','web') else 7.85
+        rho=2.7 if m in ('spacer','profile','web','alu','teal') else 7.85
         t=np.array(vs)[np.array(fs)]-[0,118,222]
         V=np.linalg.det(t)/6
         centre=np.average(t.sum(axis=1)/4,axis=0,weights=V)+[0,118,222]
-        mass.append(abs(V.sum())*rho/1e6)
+        mass.append({'X_NEMA17':.35,'X_Pilot':0,'X_MotorShaft':0,'X_Coupler':.017}.get(n,abs(V.sum())*rho/1e6))
         centres.append(centre)
-    assert len(mass)==153
+    assert len(mass)==224
     return sum(mass),np.average(centres,axis=0,weights=mass)
 if __name__=='__main__':
     m,c=estimate()
@@ -31,6 +31,11 @@ if __name__=='__main__':
     from loads import mass_estimate
     L=345;F=mass_estimate()[2][0]*9.81;E=69000
     print('Simply supported vertical bending only, span 345 mm. Midspan Z load',round(F,2),'N')
-    for name,i in [('independent beams, equal load',2*I),('perfectly coupled beams, ignoring web area',2*(I+A*20**2)),('ideal with full solid rear plate, no holes',2*(I+A*20**2)+8*80**3/12),('old 40x80x3 tube',(40*80**3-34*74**3)/12)]:
+    for name,i in [('independent beams, equal load',2*I),('perfectly coupled beams, ignoring web area',2*(I+A*35**2)),('ideal with full solid rear plate, no holes',2*(I+A*35**2)+8*110**3/12),('old 40x80x3 tube',(40*80**3-34*74**3)/12)]:
         print(name,'I mm4',round(i,1),'deflection um',round(1000*F*L**3/(48*E*i),2))
     print('Ignores torsion, rail stiffness, partial web, connection slip, extrusion variance, support flexibility and dynamics.')
+
+    thrust=10+8+0.5*F/9.81
+    torque=thrust*.002/(2*np.pi*.25)
+    print('X at 0.5 m/s², 10 N cutting, 8 N friction, efficiency .25. Thrust N',round(thrust,2),'torque Nm',round(torque,4),'3x margin Nm',round(torque*3,4))
+    print('Tr8x2 200 full steps x 16 microsteps = 1600 pulses/mm. 600/1200 mm/min = 300/600 rpm. Verify motor curve including rotational inertia.')

@@ -9,12 +9,14 @@ mkdir -p out
 "$CAD_PYTHON" -u access.py | tee out/access.log
 python portal_load.py | tee out/portal_load.log
 python portal_draw.py
+"$CAD_PYTHON" -u drive_check.py | tee out/drive_check.log
 python loads.py | tee out/loads.log
 python clearance.py | tee out/clearance.log
 python drawings.py | tee out/drawings.log
 python blanks.py | tee out/blanks.log
 python fasteners.py | tee out/fasteners.log
-for view in z drive exploded profiles rear full; do
+for view in z drive exploded profiles rear full xdrive; do
     VIEW=$view RES=96 SAMPLES=24 blender -b -t 2 -P render.py
 done
+montage out/z.png out/drive.png -tile 2x1 -geometry +0+0 -quality 91 out/pair.jpg
 python viewer.py

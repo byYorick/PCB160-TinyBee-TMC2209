@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461407.723564815
+2461407.8450925928
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461407.723564815
+2461407.8450925928
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-45
+3D
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{42A34437-8EA4-4AFD-A49D-43F838A201FE}
+{4998B9A7-7F9C-423C-8A9E-EFD5E1E26404}
   9
 $VERSIONGUID
   2
-{4F5FCDB1-CABB-4CDB-8F7B-2ECDF1B49B70}
+{9143ED52-46D0-40B0-B36F-5766A19BFF9F}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1549,7 +1549,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-6
+7
   0
 LAYER
   5
@@ -1659,6 +1659,30 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
+TAP_NOMINAL
+ 70
+0
+ 62
+6
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+32
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
 BORE_MINUS
  70
 0
@@ -1675,7 +1699,7 @@ Continuous
   0
 LAYER
   5
-32
+33
 330
 1
 100
@@ -1797,7 +1821,7 @@ ACAD
   0
 APPID
   5
-42
+3A
 330
 3
 100
@@ -1811,7 +1835,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-43
+3B
 330
 3
 100
@@ -2121,7 +2145,7 @@ ENTITIES
   0
 LWPOLYLINE
   5
-33
+34
 330
 17
 100
@@ -2139,37 +2163,17 @@ AcDbPolyline
  20
 0.0
  10
-40.0
+26.0
  20
 0.0
  10
-40.0
+26.0
  20
-80.0
+26.0
  10
 0.0
  20
-80.0
-  0
-CIRCLE
-  5
-34
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-9.5
- 20
-30.0
- 30
-0.0
- 40
-2.75
+26.0
   0
 CIRCLE
   5
@@ -2179,17 +2183,17 @@ CIRCLE
 100
 AcDbEntity
   8
-BORE_PLUS
+THROUGH
 100
 AcDbCircle
  10
-9.5
+13.0
  20
-30.0
+13.0
  30
 0.0
  40
-4.75
+6.0
   0
 CIRCLE
   5
@@ -2203,13 +2207,13 @@ THROUGH
 100
 AcDbCircle
  10
-9.5
+4.0
  20
-50.0
+6.5
  30
 0.0
  40
-2.75
+1.7
   0
 CIRCLE
   5
@@ -2219,17 +2223,17 @@ CIRCLE
 100
 AcDbEntity
   8
-BORE_PLUS
+THROUGH
 100
 AcDbCircle
  10
-9.5
+4.0
  20
-50.0
+19.5
  30
 0.0
  40
-4.75
+1.7
   0
 CIRCLE
   5
@@ -2243,13 +2247,13 @@ THROUGH
 100
 AcDbCircle
  10
-9.5
+22.0
  20
-70.0
+6.5
  30
 0.0
  40
-2.75
+1.7
   0
 CIRCLE
   5
@@ -2259,177 +2263,17 @@ CIRCLE
 100
 AcDbEntity
   8
-BORE_PLUS
-100
-AcDbCircle
- 10
-9.5
- 20
-70.0
- 30
-0.0
- 40
-4.75
-  0
-CIRCLE
-  5
-3A
-330
-17
-100
-AcDbEntity
-  8
 THROUGH
 100
 AcDbCircle
  10
-30.5
+22.0
  20
-30.0
+19.5
  30
 0.0
  40
-2.75
-  0
-CIRCLE
-  5
-3B
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-30.5
- 20
-30.0
- 30
-0.0
- 40
-4.75
-  0
-CIRCLE
-  5
-3C
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-30.5
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-3D
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-30.5
- 20
-50.0
- 30
-0.0
- 40
-4.75
-  0
-CIRCLE
-  5
-3E
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-30.5
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-3F
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-30.5
- 20
-70.0
- 30
-0.0
- 40
-4.75
-  0
-CIRCLE
-  5
-40
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-20.0
- 20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-41
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-20.0
- 20
-10.0
- 30
-0.0
- 40
-4.75
+1.7
   0
 ENDSEC
   0
@@ -3421,7 +3265,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-44
+3C
   0
 DICTIONARYVAR
   5
@@ -3433,11 +3277,11 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2027-01-01T17:21:56.206513+00:00
+1.4.5 @ 2027-01-01T20:16:56.916453+00:00
   0
 DICTIONARYVAR
   5
-44
+3C
 330
 2D
 100
@@ -3445,7 +3289,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2027-01-01T17:21:56.207455+00:00
+1.4.5 @ 2027-01-01T20:16:56.917270+00:00
   0
 ENDSEC
   0

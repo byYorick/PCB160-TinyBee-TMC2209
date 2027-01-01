@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461407.723564815
+2461407.8415393517
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461407.723564815
+2461407.8415393517
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-75
+3D
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{C63361EC-07E1-4F6C-B7A6-D884063AF81B}
+{F97BAE3E-5E7D-4C56-AD6A-9D2F0DDC0877}
   9
 $VERSIONGUID
   2
-{77FC25C1-234B-416D-8643-D8C00E654157}
+{E0299B88-53B6-4F0B-8AE6-FE6BA2964F6A}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1549,7 +1549,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-6
+8
   0
 LAYER
   5
@@ -1635,7 +1635,7 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-THROUGH
+TAP_NOMINAL
  70
 0
  62
@@ -1659,7 +1659,7 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-BORE_MINUS
+THROUGH
  70
 0
  62
@@ -1683,11 +1683,59 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-BORE_PLUS
+BORE_MINUS
  70
 0
  62
 1
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+33
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+BORE_PLUS
+ 70
+0
+ 62
+30
+  6
+Continuous
+370
+-3
+390
+13
+347
+21
+  0
+LAYER
+  5
+34
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+POCKET_PLUS
+ 70
+0
+ 62
+2
   6
 Continuous
 370
@@ -1797,7 +1845,7 @@ ACAD
   0
 APPID
   5
-72
+3A
 330
 3
 100
@@ -1811,7 +1859,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-73
+3B
 330
 3
 100
@@ -2121,7 +2169,7 @@ ENTITIES
   0
 LWPOLYLINE
   5
-33
+35
 330
 17
 100
@@ -2131,65 +2179,49 @@ OUTLINE
 100
 AcDbPolyline
  90
-4
+8
  70
 1
  10
 0.0
  20
-0.0
- 10
-388.0
- 20
-0.0
- 10
-388.0
- 20
-80.0
+1.5
  10
 0.0
  20
-80.0
-  0
-CIRCLE
-  5
-34
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
+22.5
+ 42
+-0.41421356237309503
  10
-69.0
+1.5
  20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-35
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
+24.0
  10
-69.0
+28.5
  20
-10.0
- 30
+24.0
+ 42
+-0.41421356237309503
+ 10
+30.0
+ 20
+22.5
+ 10
+30.0
+ 20
+1.5
+ 42
+-0.41421356237309503
+ 10
+28.5
+ 20
 0.0
- 40
-5.25
+ 10
+1.5
+ 20
+0.0
+ 42
+-0.41421356237309503
   0
 CIRCLE
   5
@@ -2199,17 +2231,17 @@ CIRCLE
 100
 AcDbEntity
   8
-THROUGH
+TAP_NOMINAL
 100
 AcDbCircle
  10
-69.0
+5.0
  20
-30.0
+5.0
  30
 0.0
  40
-2.75
+2.0
   0
 CIRCLE
   5
@@ -2219,17 +2251,17 @@ CIRCLE
 100
 AcDbEntity
   8
-BORE_PLUS
+TAP_NOMINAL
 100
 AcDbCircle
  10
-69.0
+5.0
  20
-30.0
+19.0
  30
 0.0
  40
-5.25
+2.0
   0
 CIRCLE
   5
@@ -2239,17 +2271,17 @@ CIRCLE
 100
 AcDbEntity
   8
-THROUGH
+TAP_NOMINAL
 100
 AcDbCircle
  10
-69.0
+25.0
  20
-50.0
+5.0
  30
 0.0
  40
-2.75
+2.0
   0
 CIRCLE
   5
@@ -2259,1137 +2291,17 @@ CIRCLE
 100
 AcDbEntity
   8
-BORE_PLUS
+TAP_NOMINAL
 100
 AcDbCircle
  10
-69.0
+25.0
  20
-50.0
+19.0
  30
 0.0
  40
-5.25
-  0
-CIRCLE
-  5
-3A
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-69.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-3B
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-69.0
- 20
-70.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-3C
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-119.0
- 20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-3D
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-119.0
- 20
-10.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-3E
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-119.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-3F
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-119.0
- 20
-30.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-40
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-119.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-41
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-119.0
- 20
-50.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-42
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-119.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-43
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-119.0
- 20
-70.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-44
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-169.0
- 20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-45
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-169.0
- 20
-10.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-46
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-169.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-47
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-169.0
- 20
-30.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-48
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-169.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-49
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-169.0
- 20
-50.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-4A
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-169.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-4B
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-169.0
- 20
-70.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-4C
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-219.0
- 20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-4D
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-219.0
- 20
-10.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-4E
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-219.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-4F
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-219.0
- 20
-30.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-50
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-219.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-51
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-219.0
- 20
-50.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-52
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-219.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-53
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-219.0
- 20
-70.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-54
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-269.0
- 20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-55
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-269.0
- 20
-10.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-56
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-269.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-57
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-269.0
- 20
-30.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-58
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-269.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-59
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-269.0
- 20
-50.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-5A
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-269.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-5B
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-269.0
- 20
-70.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-5C
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-319.0
- 20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-5D
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-319.0
- 20
-10.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-5E
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-319.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-5F
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-319.0
- 20
-30.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-60
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-319.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-61
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-319.0
- 20
-50.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-62
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-319.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-63
-330
-17
-100
-AcDbEntity
-  8
-BORE_PLUS
-100
-AcDbCircle
- 10
-319.0
- 20
-70.0
- 30
-0.0
- 40
-5.25
-  0
-CIRCLE
-  5
-64
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-11.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-65
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-11.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-66
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-11.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-67
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-32.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-68
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-32.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-69
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-32.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-6A
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-356.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-6B
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-356.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-6C
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-356.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-6D
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-377.0
- 20
-30.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-6E
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-377.0
- 20
-50.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-6F
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-377.0
- 20
-70.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-70
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-21.5
- 20
-10.0
- 30
-0.0
- 40
-2.75
-  0
-CIRCLE
-  5
-71
-330
-17
-100
-AcDbEntity
-  8
-THROUGH
-100
-AcDbCircle
- 10
-366.5
- 20
-10.0
- 30
-0.0
- 40
-2.75
+2.0
   0
 ENDSEC
   0
@@ -4381,7 +3293,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-74
+3C
   0
 DICTIONARYVAR
   5
@@ -4393,11 +3305,11 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2027-01-01T17:21:56.216347+00:00
+1.4.5 @ 2027-01-01T20:11:49.750311+00:00
   0
 DICTIONARYVAR
   5
-74
+3C
 330
 2D
 100
@@ -4405,7 +3317,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2027-01-01T17:21:56.217920+00:00
+1.4.5 @ 2027-01-01T20:11:49.751186+00:00
   0
 ENDSEC
   0

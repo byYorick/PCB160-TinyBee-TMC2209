@@ -15,7 +15,7 @@ def mass_estimate():
         if g=='spindle' or n in ('NEMA17','brake','drive_shaft','pilot'):continue
         tri=v[f]
         cen=np.average(tri.sum(axis=1)/4,axis=0,weights=np.linalg.det(tri))
-        rho={'A':2.7,'N':8.7}.get(n[0],7.85) if int(r['custom']) else 7.85
+        rho={'A':2.7,'N':8.7,'X':8.7}.get(n[0],7.85) if int(r['custom']) else 7.85
         m=float(r['cm3'])*rho; basis=f'CAD x {rho} g/cm3'
         if n.startswith('MGN12H'):m,basis=54,'assumed truck'
         if n=='coupler':m,basis=17,'assumed coupling'
@@ -25,7 +25,7 @@ def mass_estimate():
     add('motor + brake',0,480,[0,59,377],'assumed')
     add('cable Z',1,100,[0,15,295],'allowance')
     add('cable X',0,100,[0,82,320],'allowance')
-    add('4 X trucks',0,216,[0,91,222],'4 x 54 g')
+    add('4 X trucks',0,216,[0,91,247],'4 x 54 g')
     with (O/'mass.csv').open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f,delimiter=';',lineterminator='\n');w.writerow(['name','moves_Z','g','x','y','z_at_q0','basis'])
         for n,m,wt,x,y,h,s in items:w.writerow([n,m,round(wt,2),round(x,3),round(y,3),round(h,3),s])

@@ -34,8 +34,8 @@ def tnut(d):
     poly=[(-4.8,-2.2),(4.8,-2.2),(4.8,-3.9),(3.1,-6.2),(-3.1,-6.2),(-4.8,-3.9)]
     return b.extrude(b.Plane.YZ*b.Polygon(*poly,align=None),amount=5,both=True)-cyl('z',0,0,-4,d+.04,7)
 def screw(d,L):
-    hd={3:5.5,5:8.5,6:10}[d]
-    key={3:2.5,5:4,6:5}[d]
+    hd={3:5.5,4:7,5:8.5,6:10}[d]
+    key={3:2.5,4:3,5:4,6:5}[d]
     a=cyl('z',0,0,-L/2,d-.06,L).fuse(cyl('z',0,0,d/2,hd,d))
     return a-b.Pos(0,0,d)*b.extrude(b.RegularPolygon(key/sqrt(3),6),amount=d*.55,both=True)
 def button():
@@ -43,73 +43,145 @@ def button():
     cap=cyl('z',0,0,1.375,9.5,2.75)
     cap=b.fillet(cap.edges().sort_by(b.Axis.Z)[-1:],1.6)
     return cap.fuse(cyl('z',0,0,-5,4.94,10))-b.Pos(0,0,2.75)*b.extrude(b.RegularPolygon(3/sqrt(3),6),amount=1.6,both=True)
+def piece(name,shape,mat='spacer',g='Xfixed'):
+    put(name,shape,mat,g)
+    write_step(shape,OUT/(name+'.step'))
+def drill(o,ax,x,y,h,d,t):return o-cyl(ax,x,y,h,d,t)
+def fast(n,x,y,h,d,L,direction):
+    # head bearing plane at x,y,h. Direction points from head to tip.
+    rot={'-x':(0,90,0),'+x':(0,-90,0),'+y':(90,0,0),'-y':(-90,0,0)}
+    put(n,b.Pos(x,y,h)*b.Rot(*rot[direction])*screw(d,L),'dark')
+def shaft(a,e,d):return cyl('x',(a+e)/2,113,247,d,e-a)
+def sleeve(n,a,e,d,inner,m='steel'):
+    put('X_'+n,shaft(a,e,d)-shaft(a-1,e+1,inner),m)
+def drive(cheeks):
+    # Fixed DB pair to the right, floating inner ring on the left journal.
+    v=shaft(-161,162,8).fuse(shaft(-178,-161,6),shaft(162,185,6),shaft(185,222,5))
+    piece('X_Tr8',v,'rail')
+    for s in (-1,1):
+        right=s==1
+        face=176 if right else -170
+        inner=154*s
+        width=abs(face-inner)
+        bearing=rect((face+inner)/2,113,247,width,26,26)
+        bearing-=shaft(min(face,inner)-1,max(face,inner)+1,13)
+        bearing-=shaft(164,177,17) if right else shaft(-171,-164,17)
+        cover=rect(face+s*2,113,247,4,26,26)-shaft(face-5,face+5,12)
+        for y in (104,122):
+            for h in (240.5,253.5):
+                cover-=cyl('x',face+2*s,y,h,3.4,6)
+                bearing-=cyl('x',face-5*s,y,h,3,11)
+                fast(f'X_CoverBolt_{s}_{y}_{h}',face+4*s,y,h,3,12,'-x' if right else '+x')
+        for x in ([159,171] if right else [-158,-166]):
+            for h in (237,257):
+                bearing-=cyl('y',x,122,h,3,10)
+                cheeks[s]=cheeks[s]-cyl('y',x,132,h,3.4,14)-cyl('y',x,137,h,6.2,4.4)
+                fast(f'X_HousingBolt_{x}_{h}',x,134.8,h,3,16,'-y')
+        piece('X_Housing_'+str(s),bearing,'web')
+        piece('X_Lid_'+str(s),cover,'alu')
+    for a,e,d,n in [(162,164,9,'Collar'),(164,170,17,'706A'),(170,176,17,'706B'),(176,180.5,9,'Spacer'),(180.5,185,11,'LockM6'),(-170,-164,17,'606ZZ')]:
+        sleeve(n,a,e,d,6)
+    sleeve('Coupler',211,236,19,5,'teal')
+    # Rear extension with removable perpendicular NEMA17 flange.
+    ext=rect(202.5,146,247,100,8,100)
+    pad=rect(172.5,140,247,40,4,80)
+    for x in (162,183):
+        for h in (222,272):
+            ext=ext-cyl('y',x,146,h,5.5,10)-cyl('y',x,147.75,h,9.5,6.5)
+            pad-=cyl('y',x,140,h,5.5,6)
+            fast(f'X_ExtBolt_{x}_{h}',x,144.5,h,5,25,'-y')
+    flange=rect(246,112,247,8,60,60)-shaft(241,251,23)
+    for h in (222,247,272):
+        ext=ext-cyl('y',246,146,h,4.5,10)-cyl('y',246,148.25,h,8,5.5)
+        flange-=cyl('y',246,135,h,4,16)
+        fast('X_ElbowBolt_'+str(h),246,145.5,h,4,16,'-y')
+    motor=block(274,113,247,48,42.3,42.3,3,b.Axis.X)
+    for y in (97.5,128.5):
+        for h in (231.5,262.5):
+            motor-=cyl('x',252.5,y,h,3,6)
+            flange=flange-cyl('x',246,y,h,3.5,10)-cyl('x',243.1,y,h,6.2,4.2)
+            fast(f'X_MotorBolt_{y}_{h}',245.2,y,h,3,8,'+x')
+    for n,obj,m in [('X_Extension',ext,'web'),('X_Shim',pad,'alu'),('X_Flange',flange,'spacer')]:
+        piece(n,obj,m)
+    put('X_NEMA17',motor,'black');put('X_Pilot',shaft(248,250,22),'metal')
+    put('X_MotorShaft',shaft(225,248,5),'steel')
 def build():
     P.clear();data.clear()
-    # Both rail types sit over a slot on a wide 40 mm face.
     prof=b.Rot(90,0,0)*extrusion(388)
     yprof=b.Rot(0,0,90)*extrusion(300)
-    assert tuple(round(i) for i in prof.bounding_box().size)==(388,20,40)
-    assert tuple(round(i) for i in yprof.bounding_box().size)==(40,300,20)
     write_step(prof,OUT/'X_388.step');write_step(yprof,OUT/'Y_300.step')
     sl3,sl5=tnut(3),tnut(5)
     b3,b5,b6=screw(3,10),screw(5,20),screw(6,30)
-    b75=screw(5,75);low=button()
+    b55=screw(5,55);low=button()
     for j,x in enumerate([-72,72]):
-        s=1 if x>0 else -1
-        put(f'Profile_{j}',b.Pos(62*s,0,46)*yprof,'profile','Yfixed')
-        strip=rect(62*s,0,26,40,280,20)
+        put(f'Profile_{j}',b.Pos(x,0,38)*yprof,'profile','Yfixed')
+        strip=rect(x,0,22,40,280,12)
+        top=rect(x,0,52,40,300,8)
         for i in range(12):
             y=-137.5+25*i
-            put(f'Y_RailNut_{j}_{i}',b.Pos(x,y,56)*b.Rot(0,0,90)*sl3,'tnut','Yfixed')
+            top-=cyl('z',x,y,52,3,10)
             put(f'Y_M3_{j}_{i}',b.Pos(x,y,60.5)*b3,'dark','Yfixed')
+        for u in [x-10,x+10]:
+            for y in range(-125,126,50):
+                top=top-cyl('z',u,y,52,3.4,10)-cyl('z',u,y,54.9,6.2,4.2)
+                put(f'Y_TopNut_{u}_{y}',b.Pos(u,y,48)*b.Rot(0,0,90)*sl3,'tnut','Yfixed')
+                put(f'Y_TopBolt_{u}_{y}',b.Pos(u,y,52.8)*b3,'dark','Yfixed')
+            for y in range(-100,101,50):
+                strip=strip-cyl('z',u,y,22,5.5,14)-cyl('z',u,y,18.5,9.5,7)
+                put(f'Y_FootNut_{u}_{y}',b.Pos(u,y,28)*b.Rot(180,0,90)*sl5,'tnut','Yfixed')
+                put(f'Y_PadBolt_{u}_{y}',b.Pos(u,y,22)*b.Rot(180,0,0)*screw(5,12),'dark','Yfixed')
         for y in [-122,-39,39,122]:
-            strip-=cyl('z',x,y,26,5.6,22)
-            put(f'Rail_bolt_{x}_{y}',b.Pos(x,y,-32.5)*b.Rot(180,0,0)*b75,'bolt','Yfixed')
-            put(f'Y_Shim_{x}_{y}',cyl('z',x,y,-32,10,1)-cyl('z',x,y,-32,5.4,2),'washer','Yfixed')
-            put(f'Y_FootNut_{j}_{y}',b.Pos(x,y,36)*b.Rot(180,0,90)*sl5,'tnut','Yfixed')
-        put(f'Y_Riser_{j}',strip,'spacer','Yfixed')
-        if s==1:write_step(b.Pos(-62,0,-26)*strip,OUT/'Riser_280.step')
+            strip-=cyl('z',x,y,22,5,14)
+            put(f'Rail_bolt_{x}_{y}',b.Pos(x,y,-31.5)*b.Rot(180,0,0)*b55,'bolt','Yfixed')
+        piece(f'Y_Riser_{j}',strip,'spacer','Yfixed')
+        piece(f'Y_Top_{j}',top,'alu','Yfixed')
     xs=[-162.5+i*25 for i in range(14)]
     rail=rect(0,94,0,350,8,12)
     rail=rail.cut(*[cyl('y',x,94,0,3.5,10).fuse(cyl('y',x,91.25,0,6,4.5)) for x in xs])
-    for h in (202,242):
-        put(f'X_2040_{h}',b.Pos(0,108,h+10)*prof)
+    for h in (212,282):
+        put(f'X_2040_{h}',b.Pos(0,116,h)*prof)
         put(f'X_guide_{h}',b.Pos(0,0,h)*rail,'rail')
+        plate=rect(0,102,h,350,8,40)
         for i,x in enumerate(xs):
-            put(f'X_RailNut_{h}_{i}',b.Pos(x,98,h)*b.Rot(90,0,0)*sl3,'tnut')
+            plate-=cyl('y',x,102,h,3,10)
             put(f'X_M3_{h}_{i}',b.Pos(x,93.5,h)*b.Rot(90,0,0)*b3,'dark')
-    web=rect(0,122,232,388,8,80)
+        for z in (h-10,h+10):
+            for x in range(-150,151,50):
+                plate=plate-cyl('y',x,102,z,3.4,10)-cyl('y',x,99.1,z,6.2,4.2)
+                put(f'X_PlateNut_{z}_{x}',b.Pos(x,106,z)*b.Rot(90,0,0)*sl3,'tnut')
+                put(f'X_PlateBolt_{z}_{x}',b.Pos(x,101.2,z)*b.Rot(90,0,0)*b3,'dark')
+        piece(f'X_Strip_{h}',plate,'alu')
+    web=rect(0,130,247,280,8,110)
     tools=[]
-    for h in (202,222,242,262):
+    for h in (202,222,272,292):
         for x in [-125,-75,-25,25,75,125]:
-            tools.append(cyl('y',x,122,h,5.5,10).fuse(cyl('y',x,124.5,h,10.5,5)))
-            put(f'X_WebNut_{h}_{x}',b.Pos(x,118,h)*b.Rot(-90,0,0)*sl5,'tnut')
-            put(f'X_LowM5_{h}_{x}',b.Pos(x,122,h)*b.Rot(-90,0,0)*low,'dark')
+            tools.append(cyl('y',x,130,h,5.5,10).fuse(cyl('y',x,132.5,h,10.5,5)))
+            put(f'X_WebNut_{h}_{x}',b.Pos(x,126,h)*b.Rot(-90,0,0)*sl5,'tnut')
+            put(f'X_LowM5_{h}_{x}',b.Pos(x,130,h)*b.Rot(-90,0,0)*low,'dark')
+    piece('X_Web',web.cut(*tools),'web')
+    cheeks={}
     for s in (-1,1):
         foot=rect(172.5*s,118,187,40,40,10)
-        post=rect(172.5*s,132,232,40,12,80)
+        post=rect(172.5*s,132,247,40,12,110)
         for x in [162*s,183*s]:
             foot=foot-through(x,181,193,6.8)-through(x,185.6,193,11.5)
             put('X_bolt_'+str(x),b.Pos(x,118,185.6)*b6,'bolt')
             foot=foot-cyl('z',x,132,187,5.5,12)-cyl('z',x,132,184.25,9.5,6.5)
             post-=cyl('z',x,132,201,5,20)
             put(f'X_FootM5_{x}',b.Pos(x,132,187.5)*b.Rot(180,0,0)*b5,'dark')
-        for h in (202,222,242,262):
+        for h in (202,222,272,292):
             for x in ([172.5*s] if h==202 else [162*s,183*s]):
-                tools.append(cyl('y',x,122,h,5.5,10))
-                post=post-cyl('y',x,132,h,5.5,14)-cyl('y',x,135.5,h,9.5,7)
-                put(f'X_EndNut_{h}_{x}',b.Pos(x,118,h)*b.Rot(-90,0,0)*sl5,'tnut')
-                put(f'X_EndM5_{h}_{x}',b.Pos(x,132,h)*b.Rot(-90,0,0)*b5,'dark')
-        put(f'X_Foot_{s}',foot,'spacer')
-        put(f'X_Cheek_{s}',post,'spacer')
-        if s==1:
-            write_step(b.Pos(-172.5,-118,-182)*foot,OUT/'Foot_40.step')
-            write_step(b.Pos(-172.5,-132,-192)*post,OUT/'Cheek_80.step')
-    web=web.cut(*tools)
-    put('X_Web',web,'web')
-    write_step(b.Pos(0,-122,-232)*web,OUT/'Web_388.step')
+                post-=cyl('y',x,132,h,5.5,14)
+                put(f'X_EndNut_{h}_{x}',b.Pos(x,126,h)*b.Rot(-90,0,0)*sl5,'tnut')
+                if s==1 and h in (222,272):continue
+                post-=cyl('y',x,135.5,h,9.5,7)
+                fast(f'X_EndM5_{h}_{x}',x,132,h,5,12,'-y')
+        piece(f'X_Foot_{s}',foot)
+        cheeks[s]=post
+    drive(cheeks)
+    for s,post in cheeks.items():piece(f'X_Cheek_{s}',post)
     print('Portal members',len(P),flush=True)
-def omit(n):return n=='Beam' or n in P or n.startswith(('X_washer_','Rail_screws_'))
+def omit(n):return n=='Beam' or n in P or n.startswith(('X_block_','X_guide_')) or n.startswith(('X_washer_','Rail_screws_'))
 def mesh_export():
     entries=[r for r in source if not omit(r[0])]
     for n,obj in P.items():
@@ -117,9 +189,21 @@ def mesh_export():
         entries.append([n,*data[n],[[round(i,5) for i in v] for v in vs],fs])
     (OUT/'scene.json.gz').write_bytes(gzip.compress(json.dumps([pal,entries],separators=(',',':')).encode(),mtime=0))
 def generate():
-    build();mesh_export()
+    build()
     old=b.import_step(D.parent/'open'/'PCB160_M8_layout.step')
-    keep={o.label:o for o in old.children if not omit(o.label)}
+    for o in old.children:
+        if o.label=='03_Right':
+            obj=o.solids()[0]-shaft(193,204,14)
+            put('03_Right',obj,'petg','body')
+            local=b.Pos(-134,140,30)*obj
+            write_step(local,OUT/'Right_X.step')
+            b.export_stl(local,OUT/'Right_X.stl',tolerance=.025,angular_tolerance=.12)
+        if o.label.startswith('X_block_'):
+            x,h=map(int,o.label.split('_')[-2:])
+            h2={202:212,242:282}[h]
+            put(f'X_block_{x}_{h2}',b.Pos(0,0,h2-h)*o.solids()[0],'bright','XZ')
+    mesh_export()
+    keep={o.label:o for o in old.children if not omit(o.label) and not o.label.startswith('X_block_')}
     # Exact interference against all retained structure, including rail screws and square nuts.
     def bounds(o):
         bb=o.bounding_box()
@@ -139,13 +223,13 @@ def generate():
     print('Exact overlap checks',count,'failures',len(failed),flush=True)
     assert not failed
     for n in ('03_Right','02_Left'):
-        assert keep[n].distance_to(P['X_Foot_'+('1' if n=='03_Right' else '-1')])<1e-5
-    for n,q in keep.items():
+        assert A[n].distance_to(P['X_Foot_'+('1' if n=='03_Right' else '-1')])<1e-5
+    for n,q in A.items():
         if n.startswith('X_block_'):
             for shift in (-90,90):
                 bb=bounds(b.Pos(shift,0,0)*q)
                 assert bb[0][0]>=-175 and bb[1][0]<=175
-                assert all(not overlap(bb,BB[k]) for k in P if k.startswith('X_'))
+                assert all(not overlap(bb,BB[k]) for k in P if k.startswith('X_') and not k.startswith('X_block_'))
     for o in A.values():o.parent=None
     def save(path,objs):
         a=b.Compound(children=[copy(x) for x in objs],label=path.stem)

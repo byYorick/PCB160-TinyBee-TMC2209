@@ -1,5 +1,5 @@
-Portal members 225
-Exact overlap checks 524 failures 0
-Portal_2040.step 153 solids, readback OK
+Portal members 346
+Exact overlap checks 780 failures 0
+Portal_2040.step 224 solids, readback OK
 Four_profiles.step 4 solids, readback OK
-Context.step 360 solids, readback OK
+Context.step 481 solids, readback OK

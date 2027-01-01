@@ -11,8 +11,8 @@ O=Path(__file__).resolve().parent/'out'
 (O/'DXF').mkdir(exist_ok=True)
 holes=list(csv.reader((O/'holes.csv').open(encoding='utf-8-sig'),delimiter=';'))[1:]
 # tabulated plate origins are the lower left of the unrounded blank, in the indicated plane.
-maps=[('A01','y',-50,172,100,100,0),('A03','y',-50,172,100,100,0),('A09','z',-40,34,80,50,0),
-      ('A10','y',-40,120,80,50,0),('A11','y',-40,274,80,50,0),
+maps=[('A01','y',-50,130,100,100,0),('A03','y',-50,172,100,100,0),('A09','z',-40,34,80,50,0),
+      ('A12','y',-50,232,100,100,0),('XN','y',-15,235,30,24,1.5),
       ('A02L','y',-47,126,30,214,0),('A02R','y',17,126,30,214,0),('A08','z',-15,45,30,30,0)]
 navy='#163941';teal='#08766f';orange='#ca571a';blue='#30679e'
 def sheet(name,axis,u0,v0,W,D,R):
@@ -52,9 +52,8 @@ def dim(x1,x2,y,z,lab):
     for x in [x1,x2]:ax.plot([x,x],[z,y],lw=.7,c=teal)
     ax.annotate('',(x1,y),(x2,y),arrowprops=dict(arrowstyle='<->',color=teal,lw=1.1,shrinkA=0,shrinkB=0))
     txt((x1+x2)/2,y-6,lab,teal,10,weight='bold')
-box(-50,172,50,272,'#e1ebeb',r=0)
-box(-40,120,40,170,'#c7d6db',r=0)
-box(-40,274,40,324,'#c7d6db',r=0)
+box(-50,130,50,230,'#c7d6db',r=0)
+box(-50,232,50,332,'#c7d6db',r=0)
 for s in (-32,32):
     box(s-15,126,s+15,340,'#99adb9')
     box(s-6,134.5,s+6,309.5,'#fbfcfc')
@@ -80,7 +79,7 @@ box(-21.15,348,21.15,388,navy)
 box(-20,388,20,412,'#36545e')
 txt(0,369,'NEMA 17','white',9,weight='bold')
 dim(-32,32,103,127,'64 мм')
-for x,h,y,t,l in [(-14,399,401,'Тормоз',True),(-34,344,360,'A09  Фланец',True),(-6,322,329,'Муфта 5 × 5',True),(-13,295,301,'A07 + A08',True),(-32,248,255,'MGN12H × 4',True),(-12,222,215,'N01  Гайка',True),(-10,179,161,'Нижний упор',True),(8,315,323,'A11  Верх',False),(48,251,250,'A01  Плита X',False),(10,281,300,'Верхний датчик',False),(12,265,280,'Верхний упор',False),(32,222,226,'MGN12 × 175',False),(1,196,190,'Винт Tr8×2',False),(10,163,154,'Нижний датчик',False),(42,138,133,'A02  Проставка',False),(7,124,111,'A10  Низ',False)]:note(x,h,y,t,l)
+for x,h,y,t,l in [(-14,399,401,'Тормоз',True),(-34,344,360,'A09  Фланец',True),(-6,322,329,'Муфта 5 × 5',True),(-13,295,301,'A07 + A08',True),(-32,248,255,'MGN12H × 4',True),(-12,222,215,'N01  Гайка',True),(-10,179,161,'Нижний упор',True),(8,315,323,'A12  Верх',False),(48,251,250,'Плита X',False),(10,281,300,'Верхний датчик',False),(12,265,280,'Верхний упор',False),(32,222,226,'MGN12 × 175',False),(1,196,190,'Винт Tr8×2',False),(10,163,154,'Нижний датчик',False),(42,138,133,'A02  Проставка',False),(7,132,111,'A01  Низ',False)]:note(x,h,y,t,l)
 fig.text(.525,.804,'От балки к фрезе  /  вид сверху',fontsize=15,weight='bold',color=navy)
 ax=fig.add_axes([.51,.382,.469,.404]);ax.set_aspect('equal');ax.axis('off');ax.set_xlim(-65,176);ax.set_ylim(-39,109)
 box(-57,98,57,106,'#afc4ce')
@@ -96,7 +95,7 @@ box(-46,-30,46,-.5,teal)
 ax.add_patch(Circle((0,0),26,fc='white',ec=navy,lw=1.5))
 ax.add_patch(Circle((0,59),4,fc='#eda944',ec=navy))
 txt(0,0,'Ø52',sz=12,weight='bold')
-for x,y,t in [(57,98,'Y 98   Грань балки'),(50,85,'Y 85   Каретки X'),(50,75,'Y 75   Задняя плита'),(47,55,'Y 55   Проставки'),(50,42,'Y 42   Каретки Z'),(50,30,'Y 30   Плита A03'),(26,0,'Y 0     Ось фрезы')]:
+for x,y,t in [(57,98,'Y 98   Планка X'),(50,85,'Y 85   Каретки X'),(50,75,'Y 75   Задняя плита'),(47,55,'Y 55   Проставки'),(50,42,'Y 42   Каретки Z'),(50,30,'Y 30   Плита A03'),(26,0,'Y 0     Ось фрезы')]:
     ax.plot([x,65],[y,y],color=teal,lw=.85)
     ax.text(68,y,t,color=navy,va='center',fontsize=10)
 fig.text(.525,.343,'13 + 10 + 20 + 13 + 12 + 30 = 98 мм',color=teal,weight='bold',fontsize=15)
@@ -106,12 +105,12 @@ for i,t in enumerate(['q = 0 в середине хода. Положитель�
 fig.text(.04,.038,'Принципиальная схема, размеры в мм. Зоны крепления уточнить по деталям. Слева передняя плита и шпиндель сняты.',fontsize=10,color='#547179')
 fig.savefig(O/'dimensions.png',dpi=155);fig.savefig(O/'dimensions.svg')
 
-# Stock blank sheet, in a single scale. Front view of A01/A03/A10/A11, top view of A09.
+# Stock blank sheet, in a single scale. Front view of A01/A03/A12, top view of A09.
 fig=plt.figure(figsize=(12,9.3),facecolor='white')
 ax=fig.add_axes([.02,.08,.96,.80]);ax.set_aspect('equal');ax.axis('off')
-ax.set_xlim(-97,244);ax.set_ylim(103,337)
+ax.set_xlim(-97,244);ax.set_ylim(103,348)
 fig.text(.042,.94,'PCB160    /    R01 M8     •     ОСЬ Z',color=teal,fontsize=14,weight='bold')
-fig.text(.042,.885,'Пять пластин из двух форматов заготовок',color=navy,fontsize=23,weight='bold')
+fig.text(.042,.885,'Четыре пластины из двух форматов заготовок',color=navy,fontsize=23,weight='bold')
 def plate(n,x0,y0,fill):
     _,axis,u,v,w,h,_=next(t for t in maps if t[0]==n)
     ax.add_patch(Rectangle((x0,y0),w,h,lw=1.5,edgecolor=navy,facecolor=fill))
@@ -128,19 +127,18 @@ def tag(x,y,code,desc,stock,side):
     ha='right' if side=='L' else 'left'
     for z,text,c,sz,wt in [(7,code,teal,14,'bold'),(0,desc,navy,11,'normal'),(-7,stock,navy,11,'bold')]:
         ax.text(x,y+z,text,ha=ha,va='center',color=c,fontsize=sz,weight=wt)
-for n,y,desc in [('A11',274,'Верхняя связь'),('A01',172,'Плита X'),('A10',120,'Нижняя связь')]:
-    plate(n,-50 if n=='A01' else -40,y,'#e8f5f2' if n=='A01' else '#ecf1f6')
-    tag(-60,y+(50 if n=='A01' else 25),n,desc,'100 × 100 × 10' if n=='A01' else '80 × 50 × 10','L')
+for n,y,desc in [('A12',232,'Верх X'),('A01',130,'Низ X')]:
+    plate(n,-50,y,'#e8f5f2' if n=='A01' else '#ecf1f6')
+    tag(-60,y+50,n,desc,'100 × 100 × 10','L')
 for x in (-32,32):
     ax.plot([x,x],[126,328],lw=.85,ls='--',c=teal,alpha=.72)
 for cx in (-32,32):
-    for cz in (202,242):
+    for cz in (212,282):
         ax.add_patch(Rectangle((cx-22.7,cz-13.5),45.4,27,ls='--',lw=.8,edgecolor=orange,facecolor='none'))
-ax.annotate('Зазор 1,2 мм',xy=(11.5,293),xytext=(11.5,312),ha='center',color=orange,fontsize=9,arrowprops=dict(arrowstyle='->',color=orange,lw=.9))
 txt(142,117,'Оранжевый пунктир — каретки X.',orange,11)
-txt(142,109,'Выступ за край A01 по 4,7 мм. Проверить опору.',orange,10)
+txt(142,109,'Выступ за край плит по 4,7 мм. Проверить опору.',orange,10)
 dim(-32,32,113,120,'64')
-for gap in (171,273):
+for gap in (231,):
     ax.plot([36,46,51],[gap,gap,gap+4],color=orange,lw=1)
     ax.text(52,gap+4,'2 мм',color=orange,fontsize=10,va='center')
 plate('A03',79,224,'#e8f5f2')
@@ -149,7 +147,7 @@ plate('A09',89,146,'#ecf1f6')
 tag(185,171,'A09','Фланец мотора','80 × 50 × 8','R')
 txt(129,213,'Вид спереди',teal,11)
 txt(129,135,'Вид сверху',teal,11)
-txt(0,332,'Задние пластины · вид спереди',teal,11,weight='bold')
+txt(0,340,'Задние пластины · вид спереди',teal,11,weight='bold')
 fig.text(.045,.054,'Размеры в мм. Пунктиром показаны оси цельных проставок A02. Синим отмечены резьбовые отверстия.',fontsize=11,color=navy)
 fig.text(.045,.025,'Цековки со стороны меньшей координаты выделены бирюзовым, с обратной стороны — оранжевым. Глубины в plate_holes.csv.',fontsize=10,color='#547179')
 fig.savefig(O/'stock.png',dpi=155);fig.savefig(O/'stock.svg')

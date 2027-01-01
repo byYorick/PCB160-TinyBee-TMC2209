@@ -1,6 +1,6 @@
-Z: STEP readback 138 bodies, moving 43
+Z: STEP readback 146 bodies, moving 43
 All individual STEPs match nominal geometry
-fixed exact tests 159
+fixed exact tests 175
 travelling exact tests 60
 q=-24 exact tests 15
 q=-20 exact tests 13
@@ -20,5 +20,5 @@ Excluded at full travel with lowered tool: Pins X range [83.5 86.5]
 Tool projection, q contact, q at 1.8mm, minimum tip at q=-20: 12 -17.4 -19.2 90
 Tool projection, q contact, q at 1.8mm, minimum tip at q=-20: 16 -13.4 -15.2 86
 Tool projection, q contact, q at 1.8mm, minimum tip at q=-20: 22 -7.4 -9.2 80
-Frame swept tests 36 failures []
-Full machine STEP readback OK 486 solids
+Frame swept tests 34 failures []
+Full machine STEP readback OK 615 solids

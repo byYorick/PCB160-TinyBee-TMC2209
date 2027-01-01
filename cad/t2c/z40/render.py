@@ -7,7 +7,7 @@ from math import sin,cos,pi
 D=Path(__file__).resolve().parent
 O=D/'out'
 mode=os.getenv('VIEW','z')
-rear=mode=='rear'; portal=mode in ('profiles','rear'); full=mode in ('full','profiles','rear'); explode=mode=='exploded'; drive=mode=='drive'
+detail=mode=='xdrive'; rear=mode=='rear'; portal=mode in ('profiles','rear','xdrive'); full=mode in ('full','profiles','rear','xdrive'); explode=mode=='exploded'; drive=mode=='drive'
 palette,parts=json.loads((O/'mesh.json').read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -65,6 +65,7 @@ def label(t,loc,size):
     ob.rotation_euler.x=pi/2;tx.materials.append(mat['ink'])
 if full:
     for name,m,g,vs,fs in context:
+        if detail and not name.startswith(('X_Tr8','X_70','X_606','X_Housing','X_Cover','X_Lid','X_Coupler','X_Shim','X_Ext','X_Elbow','X_Flange','X_NEMA','X_Pilot','X_Motor','X_Lock','X_Spacer','X_Collar','X_Cheek_1')):continue
         if rear and not (name.startswith('X_') and not name.startswith('X_block')):continue
         if portal and not (name.startswith(('X_','Profile_','Rail_','Y_','01_Base','02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')) and not name.startswith('X_block')):continue
         if g=='XZ' and not name.startswith('X_block'):continue
@@ -80,7 +81,7 @@ if full:
                     rod((xx,yy,92.68),4,.07,'bronze')
                     rod((xx,yy,92.76),2.6,.06,'copper')
 for name,m,g,mob,vs,fs in parts:
-    if portal:continue
+    if portal and name!='XN' and not name.startswith('travelnut_'):continue
     if drive and g in ('spindle','cap','saddle','slide'):continue
     disp=offset(g,mob)
     mesh(name,vs,fs,m,.32 if name.startswith('A') else .19,disp)
@@ -110,9 +111,10 @@ if not portal:
 def orient(obj,loc,at):
     obj.location=loc;obj.rotation_euler=(Vector(at)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
 at=(0,35,255)
-if rear:pos,at,width,w,h=(455,1200,515),(0,118,219),415,1540,730
-elif portal:pos,at,width,w,h=(635,-1060,730),(0,0,120),605,1340,1050
-elif full:pos,at,width,w,h=(505,-1150,660),(0,0,157),642,1280,1190
+if detail:pos,at,width,w,h=(-220,-830,680),(212,117,247),226,1550,1090
+elif rear:pos,at,width,w,h=(455,1200,515),(45,118,245),550,1540,730
+elif portal:pos,at,width,w,h=(635,-1060,730),(30,0,120),650,1340,1050
+elif full:pos,at,width,w,h=(505,-1150,660),(30,0,157),680,1280,1190
 elif explode:pos,at,width,w,h=(1250,-560,575),(0,-7,268),706,1780,1150
 elif drive:pos,at,width,w,h=(395,-1180,515),(0,58,266),235,940,1330
 else:pos,at,width,w,h=(820,-1160,658),(0,32,258),239,1010,1480

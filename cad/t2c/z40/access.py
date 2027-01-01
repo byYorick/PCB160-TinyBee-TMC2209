@@ -31,20 +31,30 @@ pre=lambda n:g[n] not in ('Y','XZ')
 for n in A:
     if n.startswith('X_FootM5_'):check(n,'z',-1,4,lambda k:k.startswith(('X_Foot','X_Cheek')))
     if n.startswith('X_bolt_'):check(n,'z',1,5,lambda k:pre(k) and (not k.startswith('X_') or k.startswith(('X_Foot','X_Cheek','X_bolt_','X_nut_'))))
-    if n.startswith('X_EndM5_'):check(n,'y',1,4,pre)
+    if n.startswith('X_EndM5_'):check(n,'y',1,4,lambda k:pre(k) and not k.startswith(('X_Ext','X_Shim')))
+    if n.startswith('X_HousingBolt_'):check(n,'y',1,2.5,lambda k:pre(k) and not k.startswith(('X_Ext','X_Shim')))
+    if n.startswith('X_ExtBolt_'):check(n,'y',1,4,pre)
+    if n.startswith('X_ElbowBolt_'):check(n,'y',1,3,pre)
+    if n.startswith('X_MotorBolt_'):check(n,'x',-1,2.5,lambda k:k.startswith(('X_Motor','X_Flange','X_NEMA','X_Pilot')))
+    if n.startswith('X_CoverBolt_'):
+        side=n.split('_')[2]
+        check(n,'x',int(side),2.5,lambda k:k.startswith(('X_Lid_'+side,'X_Housing_'+side,'X_Tr8')))
+    if n.startswith('X_PlateBolt_'):check(n,'y',-1,2.5,lambda k:k.startswith(('X_Strip','X_2040')))
+    if n.startswith('Y_TopBolt_'):check(n,'z',1,2.5,lambda k:k.startswith(('Y_Top','Profile_')))
+    if n.startswith('Y_PadBolt_'):check(n,'z',-1,4,lambda k:k.startswith(('Y_Riser','Profile_')))
     if n.startswith('X_LowM5_'):check(n,'y',1,3,pre)
     if n.startswith('X_M3_'):check(n,'y',-1,2.5,pre)
     if n.startswith('Rail_bolt_'):check(n,'z',-1,4,pre)
     if n.startswith('Y_M3_'):check(n,'z',1,2.5,lambda k:pre(k) and not k.startswith('X_'))
 print('Straight 120 mm hex shaft, across corners plus 0.3 mm on diameter:',checks,'positions. Conflicts:',bad,flush=True)
-assert checks==106 and not bad
+assert checks==201 and not bad
 tested=0
 for n,c in A.items():
     if g[n]!='Y':continue
     for obj in c.solids():
         a=box(obj)+np.array([[0,-90,0],[0,90,0]])
         for key in A:
-            if key.startswith(('Y_Riser_','Y_Shim_','Y_FootNut_','Profile_','Y_RailNut_','Rail_bolt_','X_2040_','X_Web','X_Cheek','X_Foot')) and overlap(a,BB[key]):
+            if key.startswith(('Y_Riser_','Y_Top','Y_FootNut_','Profile_','Y_PadBolt_','Rail_bolt_','X_2040_','X_Web','X_Cheek','X_Foot')) and overlap(a,BB[key]):
                 sweep=b.Pos(*a.mean(axis=0))*b.Box(*(a[1]-a[0]))
                 assert vol(sweep,A[key])<.0001,(n,key)
             tested+=1

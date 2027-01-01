@@ -21,13 +21,15 @@ def add(group,mob,vs,fs,color):
     runs.append([group,mob,len(raw)//18,len(p)*3,bounds.tolist()])
     raw.extend(p.tobytes())
 palette,parts=json.loads((O/'mesh.json').read_text())
-for name,m,g,mob,vs,fs in parts:add('tool' if name=='tool' else g,mob,vs,fs,palette[m])
+for name,m,g,mob,vs,fs in parts:add('tool' if name=='tool' else 'xnut' if name.startswith('travelnut_') else g,mob,vs,fs,palette[m])
 pal,full=json.loads(gzip.decompress((O/'2040'/'scene.json.gz').read_bytes()))
 for name,m,g,vs,fs in full:
     if g=='XZ' and not name.startswith('X_block'):continue
     group='machine'
     if name.startswith(('Profile_','X_2040_')):group='profile'
-    elif name.startswith('X_') and not name.startswith('X_block'):group='portal'
+    elif name.startswith('X_block'):group='truckX'
+    elif name.startswith(('X_Tr8','X_70','X_606','X_Housing','X_Cover','X_Lid','X_Coupler','X_Shim','X_Ext','X_Elbow','X_Flange','X_NEMA','X_Pilot','X_Motor','X_Lock','X_Spacer','X_Collar')):group='driveX'
+    elif name.startswith('X_'):group='portal'
     elif name.startswith(('Rail_','Y_','01_Base','02_Left','03_Right','Rod_M8','Lock_M8','Washer_M','Bolt_M6','Foot','Front_foot')):group='bed'
     add(group,False,vs,fs,pal[m])
 buf=io.BytesIO()
