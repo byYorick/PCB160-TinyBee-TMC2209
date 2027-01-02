@@ -6,5 +6,5 @@ perfectly coupled beams, ignoring web area I mm4 1139837.3 deflection um 0.58
 ideal with full solid rear plate, no holes I mm4 2027170.6 deflection um 0.33
 old 40x80x3 tube I mm4 558532.0 deflection um 1.19
 Ignores torsion, rail stiffness, partial web, connection slip, extrusion variance, support flexibility and dynamics.
-X at 0.5 m/s², 10 N cutting, 8 N friction, efficiency .25. Thrust N 20.72 torque Nm 0.0264 3x margin Nm 0.0792
-Tr8x2 200 full steps x 16 microsteps = 1600 pulses/mm. 600/1200 mm/min = 300/600 rpm. Verify motor curve including rotational inertia.
+X at 0.5 m/s², 10 N cutting, 8 N friction, efficiency .25. Thrust N 20.72 quasistatic Nm 0.0264 inertia Nm 0.0141 3x operating Nm 0.1216
+Tr8x2 200 full steps x 16 microsteps = 1600 pulses/mm. 600/1200 mm/min = 300/600 rpm. Verify the inertia assumption and motor curve.

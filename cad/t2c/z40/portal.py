@@ -248,6 +248,9 @@ def mesh_export():
         vs,fs=obj.tessellate(.05,.20)
         entries.append([n,*data[n],[[round(i,5) for i in v] for v in vs],fs])
     (OUT/'scene.json.gz').write_bytes(gzip.compress(json.dumps([pal,entries],separators=(',',':')).encode(),mtime=0))
+def seat_z(blank,x,y,bore,counterbore,seat):
+    return blank-cyl('z',x,y,seat,bore,30)-cyl('z',x,y,seat+5,counterbore,10)
+
 def generate():
     build()
     old=b.import_step(D.parent/'open'/'PCB160_M8_layout.step')
@@ -262,10 +265,30 @@ def generate():
             x,h=map(int,o.label.split('_')[-2:])
             h2={202:212,242:282}[h]
             put(f'X_block_{x}_{h2}',b.Pos(0,0,h2-h)*o.solids()[0],'bright','XZ')
-        # The old table represented M4 at the tap-drill diameter. Use a nominal
-        # through thread and matching shank envelope for clearance checks.
+        # Legacy CAD used a through-hole helper with 0.1 mm overrun on both
+        # ends of blind counterbores. Keep the extra cut on the open side only.
+        if o.label in ('Rail_0','Rail_1'):
+            x=(-72,72)[int(o.label[-1])]
+            rail=rect(x,0,60,12,300,8)
+            for i in range(12):
+                y=-137.5+25*i
+                rail=seat_z(rail,x,y,3.5,6,60.5)
+            put(o.label,rail,'rail','Yfixed')
+        if o.label=='POM_spoilboard':
+            pad=block(0,0,86,205,200,10,3)
+            for x in (-95,95):
+                for y in (-83,83):
+                    pad=seat_z(pad,x,y,4.5,8,86.5)
+            for x in (-85,85):
+                pad-=cyl('z',x,0,86.7,3,9)
+            put(o.label,pad,'ivory','Y')
         if o.label=='Table_215x210':
-            table=o.solids()[0]
+            table=block(0,0,75,215,210,12,4)
+            for x in (-82,-62,62,82):
+                for y in (-38,-18,18,38):
+                    table=seat_z(table,x,y,3.5,6.5,77.7)
+            for x in (-18,18):
+                table=seat_z(table,x,0,4.5,8,76.5)
             for x in (-95,95):
                 for y in (-83,83):
                     table-=cyl('z',x,y,75,4,14)

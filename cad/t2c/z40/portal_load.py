@@ -37,5 +37,8 @@ if __name__=='__main__':
 
     thrust=10+8+0.5*F/9.81
     torque=thrust*.002/(2*np.pi*.25)
-    print('X at 0.5 m/s², 10 N cutting, 8 N friction, efficiency .25. Thrust N',round(thrust,2),'torque Nm',round(torque,4),'3x margin Nm',round(torque*3,4))
-    print('Tr8x2 200 full steps x 16 microsteps = 1600 pulses/mm. 600/1200 mm/min = 300/600 rpm. Verify motor curve including rotational inertia.')
+    # Same provisional total rotor + screw + coupling inertia as for Y and Z.
+    J=9e-6
+    spin=J*2*np.pi*.5/.002
+    print('X at 0.5 m/s², 10 N cutting, 8 N friction, efficiency .25. Thrust N',round(thrust,2),'quasistatic Nm',round(torque,4),'inertia Nm',round(spin,4),'3x operating Nm',round(3*(torque+spin),4))
+    print('Tr8x2 200 full steps x 16 microsteps = 1600 pulses/mm. 600/1200 mm/min = 300/600 rpm. Verify the inertia assumption and motor curve.')

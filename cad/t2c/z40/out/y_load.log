@@ -1,5 +1,4 @@
 Y drilling table 42 positions before duplicating two identical spacers, 10 DXF views
-POM_spoilboard 0.576 kg
 FR4_blank 0.0984 kg
 Pins 0.0011 kg
 YD_NutBolt_-18 0.003 kg
@@ -29,7 +28,8 @@ M4_pad_-95_-83 0.0022 kg
 M4_pad_-95_83 0.0022 kg
 M4_pad_95_-83 0.0022 kg
 M4_pad_95_83 0.0022 kg
-Table_215x210 1.4505 kg
-Y moving mass kg 2.65 thrust N 19.33 quasistatic Nm 0.0246 inertia Nm 0.0141 2x operating Nm 0.0775
+Table_215x210 1.4506 kg
+POM_spoilboard 0.576 kg
+Y moving mass kg 2.651 thrust N 19.33 quasistatic Nm 0.0246 inertia Nm 0.0141 2x operating Nm 0.0775
 Ideal first bending speed rpm 9676 Euler buckling N 1312 axial stretch um 1.06
 Single-start 2 mm pitch. 600 and 1200 mm/min => 300 and 600 rpm; 16 and 32 kHz at 3200 pulses/rev.

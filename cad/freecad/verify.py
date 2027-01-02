@@ -1,5 +1,6 @@
 """Reopen the saved file, test nominal geometry, then exercise the sheet in memory."""
-import sys
+import sys, runpy, tempfile
+from itertools import combinations
 import zipfile
 from pathlib import Path
 import build as cad
@@ -8,6 +9,63 @@ from build import App, Part, params, FILE
 def close(a,b,tol=1e-4):
     assert abs(a-b)<tol,(a,b)
 
+def interfaces(data):
+    """Check all nominal pairs and the actual bearing plane, separately from tip clearance."""
+    shapes={name:o.Shape for name,o in data.items()}
+    bounds={n:s.BoundBox for n,s in shapes.items()}
+    pairs=0
+    for (n,s),(m,q) in combinations(shapes.items(),2):
+        a,b=bounds[n],bounds[m]
+        if not a.intersect(b):continue
+        if any(min(getattr(a,k+'Max'),getattr(b,k+'Max')) -
+               max(getattr(a,k+'Min'),getattr(b,k+'Min')) <= 1e-5 for k in 'XYZ'):
+            continue
+        pairs+=1
+        overlap=s.common(q).Volume
+        assert overlap<1e-4,(n,m,overlap)
+    print('Nominal static assembly:',pairs,'bounding box candidates, no solid overlap above 0.0001 mm3')
+    fasteners={r[1]:r for r in cad.rows('Screw_positions.csv')}
+    assert len(fasteners)==355
+    for name,row in fasteners.items():
+        tip=App.Vector(*[float(x.replace(',','.')) for x in row[3:6]])
+        length=float(row[6].replace(',','.'))
+        bb=bounds[name]
+        dims=[bb.XLength,bb.YLength,bb.ZLength]
+        k=dims.index(max(dims))
+        head=dims[k]-length
+        diameter=5 if abs(head-2.75)<.01 else round(head)
+        v=App.Vector()
+        v[k]=1 if tip[k]>bb.Center[k] else -1
+        seat=tip-v*length
+        # A flat ring just inside the head footprint must physically touch
+        # exactly one seat. The centre is excluded to avoid shank/bore contact.
+        radius={3:2.75,4:3.5,5:4.25,6:5}[diameter]
+        ring=Part.makeCylinder(radius-.01,.02,seat,v).cut(
+             Part.makeCylinder(diameter/2+.1,.02,seat,v))
+        supports=[]
+        for m,obj in shapes.items():
+            if m==name or not ring.BoundBox.intersect(bounds[m]):continue
+            if ring.common(obj).Volume>.005:
+                # The ring may partly enter a recess. Test its lower face as well.
+                under=min(ring.Faces,key=lambda f:(f.CenterOfMass-seat).dot(v))
+                if under.common(obj).Area>.25:supports.append(m)
+        assert len(supports)==1,(name,'head seat',seat,supports)
+    print('355 screw heads: direct bearing contact verified at all nominal seats')
+
+def exported(d):
+    import Mesh
+    macro=runpy.run_path(str(cad.HERE/'PCB160_Export.FCMacro'))
+    with tempfile.TemporaryDirectory() as work:
+        dest=macro['export_pcb160'](d,work)
+        assert len(Part.read(str(dest/'PCB160.step')).Solids)==636
+        for n,dims in [('01_Base',(280,280,46)),('02_Left',(68,280,295)),('03_Right',(68,280,295))]:
+            mesh=Mesh.Mesh(str(dest/(n+'.stl')))
+            assert mesh.isSolid() and mesh.countComponents()==1,n
+            b=mesh.BoundBox
+            for actual,nominal in zip((b.XLength,b.YLength,b.ZLength),dims):close(actual,nominal,.02)
+        assert len((dest/'Params.csv').read_text(encoding='utf-8-sig').splitlines())==len(params)+1
+    print('Macro round trip: STEP 636 solids, 3 connected closed STL meshes, Params.csv OK')
+
 def check(path):
     with zipfile.ZipFile(path) as z:
         assert 'GuiDocument.xml' in z.namelist() and z.testzip() is None
@@ -15,6 +73,7 @@ def check(path):
     d=App.openDocument(str(path.resolve()))
     d.recompute()
     data={o.StepID:o for o in d.Objects if hasattr(o,'StepID')}
+    assert sum(o.TypeId=="App::DocumentObjectGroup" for o in d.Objects)==14
     assert len(data)==636 and set(data)==set(ref)
     def health():
         bad=[(o.Label,o.State) for o in d.Objects if not o.isValid()]
@@ -26,6 +85,8 @@ def check(path):
         assert data[a].Shape.common(data[b].Shape).Volume<.001,(a,b)
     health()
     print('FreeCAD', '.'.join(App.Version()[:3]),'| FCStd reopen OK | 636 valid solids | 14 groups')
+    interfaces(data)
+    exported(d)
     mapped=0
     for name,o in data.items():
         a,b=o.Shape,ref[name]

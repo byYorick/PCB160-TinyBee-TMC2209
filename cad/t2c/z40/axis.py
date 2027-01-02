@@ -207,6 +207,7 @@ if __name__=='__main__':
     for name,(ob,mat,grp,moving) in P.items():
         vs,fs=ob.tessellate(.035,.18)
         mesh.append([name,mat,grp,moving,[[round(i,5) for i in v] for v in vs],fs])
+    (O/'colors.json').write_text(json.dumps({row[0]:C[row[1]] for row in mesh},indent=2)+'\n')
     (O/'mesh.json').write_text(json.dumps([C,mesh],separators=(',',':')))
     with (O/'holes.csv').open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.writer(f,delimiter=';',lineterminator='\n')

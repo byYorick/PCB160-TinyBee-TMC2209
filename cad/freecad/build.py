@@ -299,13 +299,13 @@ def table():
         x='-Params.PinOffset' if sign<0 else 'Params.PinOffset'
         model[n]=cyl(2,[x,0,82.2],10,3)
         ph.append((2,x,0,82.2,92,3,None))
-        dh.append((2,18*sign,0,69,81,4.5,(76.4,81,8)))
+        dh.append((2,18*sign,0,69,81,4.5,(76.5,81,8)))
         for y in (-83,83):
             dh.append((2,95*sign,y,69,81,4,None))
-            ph.append((2,95*sign,y,81,91,4.5,(86.4,91,8)))
+            ph.append((2,95*sign,y,81,91,4.5,(86.5,91,8)))
         for x in (62,82):
             for y in (-38,-18,18,38):
-                dh.append((2,sign*x,y,69,81,3.5,(77.6,81,6.5)))
+                dh.append((2,sign*x,y,69,81,3.5,(77.7,81,6.5)))
     model['Table_215x210']=machine('Table',deck,dh)
     model['POM_spoilboard']=machine('POM',pad,ph)
 
@@ -411,8 +411,7 @@ def assemble():
     pal,scene=json.loads(gzip.decompress((OUT/'2040/scene.json.gz').read_bytes()))
     info={n.replace('.','_'):(pal[m],g) for n,m,g,*_ in scene}
     info['Pins001']=info['Pins']
-    zcolors,zscene=json.loads((OUT/'mesh.json').read_text()) if (OUT/'mesh.json').exists() else ({},[])
-    zinfo={n:zcolors[m] for n,m,*_ in zscene}
+    zinfo=json.loads((OUT/'colors.json').read_text())
     Z={r[0]:(r[1],int(r[2])) for r in rows('parts.csv')}
     bolts={r[1] for r in rows('Screw_positions.csv')}
     names=['Рама  ·  PETG','Стяжки и опоры','Y  ·  профили и рельсы','Y  ·  винт и привод','Y  ·  стол и плата',

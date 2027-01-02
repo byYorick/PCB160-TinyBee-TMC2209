@@ -28,7 +28,6 @@ for i,(prefix,row) in enumerate(zip(groups,joints)):
     axis,name,cnt,iso,size,hexsize,seat,engage,access=row
     subset=[r for r in tips if r[0]==prefix]
     assert len(subset)==int(cnt)
-    if prefix=='X_M3x':axis='X'
     assert len(set(r[6] for r in subset))==1
     fitted=float(subset[0][6]);stock=float(size.split('×')[1])
     gap=min(float(r[7]) for r in subset)
@@ -48,7 +47,8 @@ for i,(prefix,row) in enumerate(zip(groups,joints)):
 for i in [-2,-1]:
     counts=collections.Counter(r[i] for r in detail[1:])
     print('Purchased screw +',i+3,'mm:',dict(counts))
-    assert counts['Есть запас'] >= (307 if i==-2 else 241)
+    assert counts == (collections.Counter({'Есть запас':307,'Упор':48}) if i==-2 else
+                      collections.Counter({'Есть запас':241,'Упор':106,'Менее 0,5':8}))
 write('Screw_limits.csv',summary)
 write('Screw_positions.csv',detail)
 template=(O.parent/'screws.html').read_text()

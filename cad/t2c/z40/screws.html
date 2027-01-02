@@ -28,7 +28,7 @@ summary{cursor:pointer;margin:8px 0;font-weight:600}.flex{display:flex;align-ite
 <div class="grid"><div>
 <label>Место установки<select id="joint"></select></label>
 <p class="sub" id="spec"></p>
-<label>Измеренная длина под головкой, мм<input type="number" step=".1" min="0" id="len"></label>
+<label>Измеренная длина под головкой, мм<input type="number" step=".01" min="0" id="len"></label>
 <div class="inputs"><label>Толщина пакета от опоры головки до входа в резьбу, мм<input id="pack" type="number" step=".01" min="0" placeholder="По замеру"></label>
 <label>Доступная глубина от входа в резьбу до упора, мм<input id="depth" type="number" step=".01" min="0" placeholder="По замеру"></label></div>
 <p class="sub" id="help"></p>
@@ -75,15 +75,22 @@ function calc(){
  if(!(l>0)||(!both&&entered&&!prefill)||$('pack').validity.badInput||$('depth').validity.badInput){
  el.className='warn';el.textContent='Укажите длину винта и оба замера либо верните размеры модели.';return}
  const limit=d.fitted+d.gap;
- const end=both?Math.min(limit,p+h):limit;
+ const measuredStop=both && p+h<=limit;
+ const bounded=d.gap===3&&!measuredStop;
+ const end=measuredStop?p+h:limit;
+ if(bounded&&l>limit-.5+1e-6){
+   el.className='warn';
+   el.innerHTML='<b>За пределами проверки</b><p>Модель проверена до '+fmt(limit)+' мм под головкой. Нельзя подтвердить запас 0,5 мм. Измерьте глубину и проверьте соседние детали.</p>';
+   return;
+ }
  const gap=end-l,goal=Math.min(d.fitted,end-.5);
- const danger=goal<=0||both&&(goal<=p||(d.kind==='Каретка' && Math.min(l,goal)-p<2.999999));
+ const danger=goal<=0||both&&(Math.min(l,goal)<=p||(d.kind==='Каретка' && Math.min(l,goal)-p<2.999999));
  const short=l<d.fitted-1e-6;
  const state=statusOf(gap);
- const result=danger?'Проверьте размеры':short?'Проверьте зацепление':state==='bad'?'Винт упрётся':state==='warn'?'Мало запаса':'Есть запас по длине';
- el.className=danger||short?'warn':state;
+ const result=state==='bad'?'Винт упрётся':danger?'Проверьте размеры':short?'Проверьте зацепление':state==='warn'?'Мало запаса':'Есть запас по длине';
+ el.className=state==='bad'?'bad':danger||short?'warn':state;
  const trim=danger?'Недостаточно места для проектного захода. Проверьте посадку и длину резьбы до подгонки.':(!short&&state!=='ok')?'До проектной длины с учётом замера снять '+fmt(l-goal)+' мм. Сначала подтвердите достаточный заход.':'';
- el.innerHTML='<b>'+result+'</b><p>Длина в сборке <strong>'+fmt(d.fitted)+' мм</strong></p><p>Остаток до упора '+(d.gap===3&&(!both||p+h>limit)?'≥ ':'')+fmt(gap)+' мм</p><p>'+trim+'</p><p>'+d.risk+'.</p><p>Проверка ограничена габаритом CAD. Отрицательный остаток означает пересечение. Слишком короткий винт может сорвать резьбу.</p>';
+ el.innerHTML='<b>'+result+'</b><p>Длина в сборке <strong>'+fmt(d.fitted)+' мм</strong></p><p>Остаток до упора '+(bounded?'≥ ':'')+fmt(gap)+' мм</p><p>'+trim+'</p><p>'+d.risk+'.</p><p>Проверка ограничена габаритом CAD. Отрицательный остаток означает пересечение. Слишком короткий винт может сорвать резьбу.</p>';
 }
 function batch(){
  const d=val('delta'),count={ok:0,warn:0,bad:0};
