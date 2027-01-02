@@ -4,6 +4,8 @@
 
 [Аудит модели и проверка перед изготовлением](reports/audit.md) · [Сводная спецификация](bom/parts.csv) · [Проверка FreeCAD](cad/freecad/check.log)
 
+**Сенсорный экран CYD 2,8″** · [Выбор и монтаж](cad/cyd/README.md) · [Станок с пультом в FreeCAD](cad/cyd/out/PCB160_With_CYD.FCStd) · [Печать](cad/cyd/out/STL)
+
 **Блок управления на левой стойке** · [Станок с TinyBee в FreeCAD](cad/tinybee/out/PCB160_With_TinyBee.FCStd) · [Корпус и охлаждение](cad/tinybee/README.md) · [Шаблон для примерки](cad/tinybee/out/STL/00_Fit.stl) · [Крепёж блока](cad/tinybee/BOM.csv)
 
 **Основной редактор — FreeCAD 1.0.** [Скачать редактируемую сборку](cad/freecad/PCB160_R01.FCStd) · [Настройка размеров](cad/freecad/README.md) · [Экспорт STEP и STL](cad/freecad/PCB160_Export.FCMacro). Начните с таблицы «00 Параметры · мм». Для открытия нужен только файл FCStd.

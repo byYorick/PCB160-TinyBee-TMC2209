@@ -1,0 +1,4 @@
+out/*.FCBak
+out/*.FCStd[0-9]*
+out/native.FCStd
+out/*.json.gz
