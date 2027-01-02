@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<rect width="210" height="297" fill="white"/>
+<text x="16" y="18" font-family="DejaVu Sans" font-size="3.6" fill="#087572" font-weight="700">PCB160    /    R01 M8     •     Z40     /     20 × 20 × 200</text>
+<text x="16" y="32" font-family="DejaVu Sans" font-size="8" fill="#183440" font-weight="700">Шаблон сверления</text>
+<text x="16" y="41" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">А4   •   1:1   •   Все размеры в мм   •   Вид сверху   •   Отверстия сквозные</text>
+<text x="16" y="61" font-family="DejaVu Sans" font-size="4.8" fill="#087572" font-weight="700">A09    /    80 × 50 × 8</text>
+<rect x="16" y="69" width="80" height="50" fill="none" stroke="#183440" stroke-width=".2"/>
+<circle cx="56" cy="94" r="11.5" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M43.5 94 L68.5 94" stroke="#087572" stroke-width="0.12"/>
+<path d="M56 81.5 L56 106.5" stroke="#087572" stroke-width="0.12"/>
+<circle cx="24" cy="88" r="2.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M20.25 88 L27.75 88" stroke="#087572" stroke-width="0.12"/>
+<path d="M24 84.25 L24 91.75" stroke="#087572" stroke-width="0.12"/>
+<circle cx="88" cy="88" r="2.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M84.25 88 L91.75 88" stroke="#087572" stroke-width="0.12"/>
+<path d="M88 84.25 L88 91.75" stroke="#087572" stroke-width="0.12"/>
+<circle cx="40.5" cy="109.5" r="1.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M37.75 109.5 L43.25 109.5" stroke="#087572" stroke-width="0.12"/>
+<path d="M40.5 106.75 L40.5 112.25" stroke="#087572" stroke-width="0.12"/>
+<circle cx="40.5" cy="78.5" r="1.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M37.75 78.5 L43.25 78.5" stroke="#087572" stroke-width="0.12"/>
+<path d="M40.5 75.75 L40.5 81.25" stroke="#087572" stroke-width="0.12"/>
+<circle cx="71.5" cy="109.5" r="1.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M68.75 109.5 L74.25 109.5" stroke="#087572" stroke-width="0.12"/>
+<path d="M71.5 106.75 L71.5 112.25" stroke="#087572" stroke-width="0.12"/>
+<circle cx="71.5" cy="78.5" r="1.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M68.75 78.5 L74.25 78.5" stroke="#087572" stroke-width="0.12"/>
+<path d="M71.5 75.75 L71.5 81.25" stroke="#087572" stroke-width="0.12"/>
+<text x="16" y="125" font-family="DejaVu Sans" font-size="3.1" fill="#087572" font-weight="700">0,0   •   передний левый угол</text>
+<text x="112" y="61" font-family="DejaVu Sans" font-size="4" fill="#183440" font-weight="700">Координаты центров  X / Y</text>
+<text x="112" y="73" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">8   /   31</text>
+<text x="166" y="73" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 5,5</text>
+<text x="112" y="80" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">24,5   /   9,5</text>
+<text x="166" y="80" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 3,5</text>
+<text x="112" y="87" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">24,5   /   40,5</text>
+<text x="166" y="87" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 3,5</text>
+<text x="112" y="94" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">40   /   25</text>
+<text x="166" y="94" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 23</text>
+<text x="112" y="101" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">55,5   /   9,5</text>
+<text x="166" y="101" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 3,5</text>
+<text x="112" y="108" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">55,5   /   40,5</text>
+<text x="166" y="108" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 3,5</text>
+<text x="112" y="115" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">72   /   31</text>
+<text x="166" y="115" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 5,5</text>
+<text x="16" y="151" font-family="DejaVu Sans" font-size="4.8" fill="#087572" font-weight="700">A10    /    80 × 20 × 6</text>
+<rect x="16" y="159" width="80" height="20" fill="none" stroke="#183440" stroke-width=".2"/>
+<circle cx="24" cy="169" r="2.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M20.25 169 L27.75 169" stroke="#087572" stroke-width="0.12"/>
+<path d="M24 165.25 L24 172.75" stroke="#087572" stroke-width="0.12"/>
+<circle cx="88" cy="169" r="2.75" stroke="#183440" stroke-width=".17" fill="none"/>
+<path d="M84.25 169 L91.75 169" stroke="#087572" stroke-width="0.12"/>
+<path d="M88 165.25 L88 172.75" stroke="#087572" stroke-width="0.12"/>
+<text x="16" y="185" font-family="DejaVu Sans" font-size="3.1" fill="#087572" font-weight="700">0,0   •   передний левый угол</text>
+<text x="112" y="151" font-family="DejaVu Sans" font-size="4" fill="#183440" font-weight="700">Координаты центров  X / Y</text>
+<text x="112" y="163" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">8   /   10</text>
+<text x="166" y="163" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 5,5</text>
+<text x="112" y="170" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">72   /   10</text>
+<text x="166" y="170" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">Ø 5,5</text>
+<path d="M16 195 L194 195" stroke="#087572" stroke-width="0.4"/>
+<text x="16" y="208" font-family="DejaVu Sans" font-size="5" fill="#183440" font-weight="700">Перед сверлением</text>
+<text x="16" y="219" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">Печатать в масштабе 100 % без подгонки к странице.</text>
+<text x="16" y="226" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">Проверить отрезок 100 мм и высоту контура A09 по линейке.</text>
+<text x="16" y="233" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">Сверить межосевое расстояние 64 мм и фланец двигателя 31 × 31 мм.</text>
+<text x="16" y="240" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">Сначала накернить центры. Диаметр под буртик проверить на моторе.</text>
+<text x="16" y="247" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="400">Для точного переноса использовать координаты или DXF.</text>
+<path d="M16 269 L116 269" stroke="#183440" stroke-width="0.3"/>
+<path d="M16 266 L16 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M26 266 L26 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M36 266 L36 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M46 266 L46 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M56 266 L56 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M66 266 L66 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M76 266 L76 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M86 266 L86 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M96 266 L96 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M106 266 L106 272" stroke="#183440" stroke-width="0.22"/>
+<path d="M116 266 L116 272" stroke="#183440" stroke-width="0.22"/>
+<text x="126" y="270" font-family="DejaVu Sans" font-size="4" fill="#087572" font-weight="700">100 мм</text>
+</svg>

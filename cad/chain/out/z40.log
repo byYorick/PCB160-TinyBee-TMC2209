@@ -1,0 +1,18 @@
+Z solids 141 moving 43
+Rigid sets, exact pairs 264
+Z -24 exact pairs 14 minimum N01 to A04 mm 0.0
+Z -20 exact pairs 13 minimum N01 to A04 mm 4.0
+Z 0 exact pairs 13 minimum N01 to A04 mm 24.0
+Nominal Hall face gap 2 mm. Axial centre alignment at +/-22 mm
+N01 to A02 minimum 7 mm
+Z 20 exact pairs 13 minimum N01 to A04 mm 4.0
+Z 24 exact pairs 14 minimum N01 to A04 mm 0.0
+Outer trucks to rail ends at working limits mm 10.8 26.8
+15 pilot holes, minimum separation at stated drill limits mm 0.75
+rail_M3 14 nominal tip margin mm 3.5 +1 mm clear
+tie_M4 12 nominal tip margin mm 3.5 +1 mm clear
+motor_M3 4 nominal tip margin mm 2 +1 mm clear
+bridge_M5 2 nominal tip margin mm 5 +1 mm clear
+Lower_M5 2 nominal tip margin mm 2 +1 mm clear
+2040_relief section Z=216 mm, area mm2 355.01 Ix, Iy mm4 12507.1 23603.7
+20x20x200 section Z=216 mm, area mm2 400.0 Ix, Iy mm4 13333.3 13333.3

@@ -50,7 +50,7 @@ print("Opening machine")
 d=App.openDocument(str(path))
 d.recompute()
 assert len(d.TinyBee.Group)==86
-assert sum(hasattr(o,'StepID') for o in d.Objects)==636
+assert sum(hasattr(o,'StepID') for o in d.Objects)==514
 assert all(o.isValid() for o in d.Objects)
 def check():
     new=Part.makeCompound([o.Shape for o in d.TinyBee.Group])
@@ -58,6 +58,6 @@ def check():
     assert abs(new.Volume-step.Volume)<.05
     for a,b in zip(new.Solids,step.Solids):
         assert (a.CenterOfMass-b.CenterOfMass).Length<.001
-    print('Reopened assembly: 636 + 86. STEP positions OK.')
+    print('Reopened assembly: 514 + 86. STEP positions OK.')
 check()
 App.closeDocument(d.Name)

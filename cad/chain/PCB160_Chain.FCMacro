@@ -1,0 +1,128 @@
+"""PCB160 R01 CYD. Refit cable carrier to the current X and Z in FreeCAD.
+Pure geometry, all dimensions in mm. Also imported by the offline generator.
+"""
+import math
+import FreeCAD as App, Part
+V=App.Vector
+Z=V(0,0,1)
+L,R,P,Y=340.,50.,20.,139.
+N=round(L/P)
+LO=325.
+HI=LO+2*R
+# Harness name, Y centre, jacket OD, colour, origin at the back of the machine.
+LINES=[('Hall',128.,4.5,'#48bbcb',(-232.,103.,123.)),
+       ('Brake',135.,3.8,'#e3b24a',(-237.,103.,52.)),
+       ('StepZ',141.,5.,'#455976',(-229.,103.,52.)),
+       ('BLDC',150.,6.,'#e77533',(-216.,150.,50.))]
+def poly(vs):return Part.makePolygon(vs+[vs[0]])
+def box(x,y,z,a,b,h):return Part.makeBox(a,b,h,V(x,y,z))
+def yz(x,depth,pts):
+    return Part.Face(poly([V(x,y,z) for y,z in pts])).extrude(V(depth,0,0))
+def transformed(s,p):
+    a=s.copy()
+    a.Placement=p.multiply(a.Placement)
+    return a
+def carrier(q):
+    low=(L-math.pi*R+40+q)/2
+    high=L-math.pi*R-low
+    assert min(low,high)>P
+    return low,high
+def pose(s,q):
+    b,h=carrier(q)
+    if s<b:return s,LO,0
+    if s>b+math.pi*R:return q+40+L-s,HI,math.pi
+    a=(s-b)/R
+    return b+R*math.sin(a),LO+R*(1-math.cos(a)),a
+def link():
+    # Bounding geometry of an openable commercial link, no hinge tolerances.
+    def side(y,t):
+        pts=[V(x,y,z) for x,z in [(-9.65,-10),(9.65,-10),(9.65,0),(7.35,10),(-7.35,10),(-9.65,0)]]
+        return Part.Face(poly(pts)).extrude(V(0,t,0))
+    shell=side(-20,5).fuse([side(15,5),box(-5,-16,-10,10,32,2.5),box(-5,-16,7.5,10,32,2.5),box(-5,5,-8,10,1,16)])
+    for sign in (-1,1):
+        cap=Part.makeCylinder(3.35,.8,V(0,sign*20,0),V(0,sign,0))
+        shell=shell.fuse(cap)
+    return shell.removeSplitter()
+def rounded(pts,rad):
+    """Tangential lines and arcs through a 3-D control polygon."""
+    a=list(map(lambda p:V(*p),pts))
+    edges=[]
+    last=a[0]
+    for i,r in enumerate(rad,1):
+        m=a[i]
+        u=m-a[i-1];v=a[i+1]-m
+        u.normalize();v.normalize()
+        ang=u.getAngle(v)
+        t=r*math.tan(ang*.5)
+        p=m-u*t;end=m+v*t
+        if (p-last).dot(u)<-1e-6:raise ValueError((pts,i,r,(p-last).dot(u)))
+        if (p-last).Length>1e-6:edges.append(Part.makeLine(last,p))
+        w=v-u;w.normalize()
+        mid=m+w*(r/math.cos(ang/2)-r)
+        edges.append(Part.Arc(p,mid,end).toShape())
+        last=end
+    assert (a[-1]-last).dot(a[-1]-a[-2])>0
+    edges.append(Part.makeLine(last,a[-1]))
+    return edges
+def path(k,q,dz):
+    n,y,d,c,start=LINES[k]
+    # The spindle drive sits separately, so its vertical riser has a free end.
+    x0,y0,z0=start
+    before=rounded([start,(x0,y,z0),(x0,y,LO),(0,y,LO)],[y-y0,40]) if k<3 else rounded([start,(x0,y,LO),(0,y,LO)],[45])
+    b,h=carrier(q)
+    p0,p1,p2,p3=[V(x,y,z) for x,z in ((0,LO),(b,LO),(b,HI),(q+40,HI))]
+    loop=[Part.makeLine(p0,p1),Part.Arc(p1,V(b+R,y,LO+R),p2).toShape(),Part.makeLine(p2,p3)]
+    if k==0:
+        tail=[(40,y,HI),(10,y,HI),(10,100,360),(10,100,325),(10,85,325)]
+        radii=[19,18,14]
+    if k==1:
+        tail=[(40,y,HI),(-47,y,HI),(-47,59,399),(-20,59,399)]
+        radii=[18,18]
+    if k==2:
+        tail=[(40,y,HI),(-68,y,HI),(-68,59,371),(-21.15,59,371)]
+        radii=[23,23]
+    if k==3:
+        # A floating horizontal U returns to the spindle. Two tangent runs
+        # grow by dz/2 each as the tail shortens by dz.
+        a=-110-dz/2
+        tail=[(40,y,HI),(a,y,HI),(a,0,HI),(0,0,HI),(0,0,297+dz)]
+        radii=[45,45,45]
+    after=rounded([(x+q,v,z) for x,v,z in tail],radii)
+    return before,loop,after
+def sweep(edges,d):
+    wire=Part.Wire(edges)
+    normal=edges[0].tangentAt(edges[0].FirstParameter)
+    start=edges[0].valueAt(edges[0].FirstParameter)
+    section=Part.Wire([Part.makeCircle(d/2,start,normal)])
+    return wire.makePipeShell([section],True,False)
+def generate(q,dz):
+    assert -90<=q<=90 and -20<=dz<=20
+    parts={}
+    t=link()
+    for i in range(N):
+        x,z,a=pose(P*(i+.5),q)
+        p=App.Placement(V(x,Y,z),App.Rotation(V(0,1,0),-math.degrees(a)))
+        parts['Link_%02d'%(i+1)]=(transformed(t,p),'#25313e','Carrier')
+    for k,(n,y,d,c,_) in enumerate(LINES):
+        a,b,e=path(k,q,dz)
+        parts['Wire_'+n]=(sweep(a+b+e,d),c,'Wires')
+    return parts
+def refresh():
+    doc=App.ActiveDocument
+    if not doc or not doc.getObject('CableMount'):raise ValueError('Откройте PCB160_Chain.FCStd')
+    doc.recompute()
+    q=float(doc.Params.PosX);dz=float(doc.Params.PosZ)
+    if abs(q)>90 or abs(dz)>20:raise ValueError('Диапазон X ±90, Z ±20 мм')
+    fresh=generate(q,dz)
+    objs={o.RouteID:o for o in doc.Objects if hasattr(o,'RouteID')}
+    assert set(fresh)<=set(objs) and all(t.isValid() for t,c,g in fresh.values())
+    doc.openTransaction('PCB160 · обновить кабели')
+    try:
+        for n,(s,c,g) in fresh.items():objs[n].Shape=s
+        doc.recompute()
+        doc.commitTransaction()
+    except Exception:
+        doc.abortTransaction()
+        raise
+    App.Console.PrintMessage('PCB160 · кабельная цепь обновлена\n')
+if not globals().get('PCB160_BUILD',False):refresh()

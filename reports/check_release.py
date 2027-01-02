@@ -22,8 +22,8 @@ def screw_lists():
     fasteners = rows('Fasteners.csv')
     positions = rows('Screw_positions.csv')
     buy = rows('Buy_screws.csv')
-    assert len(limits) == len(fasteners) == 37
-    assert len(positions) == len({r[1] for r in positions}) == 355
+    assert len(limits) == len(fasteners) == 34
+    assert len(positions) == len({r[1] for r in positions}) == 289
     ordered = Counter()
     groups = Counter(r[0] for r in positions)
     for spec,limit in zip(fasteners,limits):
@@ -35,19 +35,19 @@ def screw_lists():
     assert len(buy) == len(ordered)
     assert all(float(r[7].lstrip('≥').replace(',','.')) >= .5 for r in positions)
     assert sum(int(r[2]) for r in limits if r[4].split('×')[1]!=r[5]) == 48
-    for col,counts in [(-2,(307,0,48)),(-1,(241,8,106))]:
+    for col,counts in [(-2,(241,0,48)),(-1,(179,8,102))]:
         assert Counter(r[col] for r in positions) == Counter(dict(zip(('Есть запас','Менее 0,5','Упор'),counts)))
     flange = [r for r in rows('2040/Y_Drill.csv') if r[0]=='YD_Flange' and r[4]=='5.5']
     assert len(flange)==4 and all(r[5:]==['+','9.5','6'] for r in flange)
     assert next(r[6] for r in fasteners if r[4]=='M5×65') == 'Ø9,5×6 с тыла'
-    print('355 screw positions, 37 groups,',len(ordered),'purchase lines, 48 adjustments and Y flange OK')
+    print('289 screw positions, 34 groups,',len(ordered),'purchase lines, 48 adjustments and Y flange OK')
 
 def drawings():
     paths = list(OUT.rglob('*.dxf'))
-    assert len(paths)==30
+    assert len(paths)==28
     paths.extend((ROOT/'build160/DXF').glob('*.dxf'))
     paths.extend((ROOT/'engraving').glob('*.dxf'))
-    assert len(paths)==35
+    assert len(paths)==33
     for path in paths:
         doc=ezdxf.readfile(path)
         assert doc.units==ezdxf.units.MM and len(doc.modelspace()) and not doc.audit().has_errors,path
@@ -61,7 +61,39 @@ def drawings():
         assert centres(name,'TOP_D8_DEPTH4_5',102.5,100)==anchors
     assert centres('build160/DXF/table.dxf','TOP_D6_5_DEPTH3_3',107.5,105)=={
         (x,y) for x in (-82,-62,62,82) for y in (-38,-18,18,38)}
-    print('35 DXF files in mm, matching table, PCB and engraving pad anchors OK')
+    print('33 DXF files in mm, matching table, PCB and engraving pad anchors OK')
+
+def solid_z():
+    target=ROOT/'cad/chain/out'
+    def read(name):
+        with (target/name).open(encoding='utf-8-sig',newline='') as f:
+            return list(csv.reader(f,delimiter=';'))[1:]
+    holes=read('A02.csv')
+    assert len(holes)==15
+    groups={'front':('M3',2.5,[15,40,65,90,115,140,165]),
+            'rear':('M4',3.3,[20,45,71,123,145,175])}
+    for side,(tap,diam,expected) in groups.items():
+        doc=ezdxf.readfile(target/'DXF'/f'A02_{side}.dxf')
+        assert sorted((c.dxf.center.y,c.dxf.center.x,c.dxf.radius*2) for c in doc.modelspace().query('CIRCLE'))==[(h,10,diam) for h in expected]
+        assert [int(r[2]) for r in holes if r[3]==tap]==expected
+    rear=read('Rear_plates.csv')
+    for plate,z in [('A01',130),('A12',232)]:
+        path=target/'DXF'/(plate+'.dxf')
+        cb={(c.dxf.center.x,c.dxf.center.y,2*c.dxf.radius) for c in ezdxf.readfile(path).modelspace().query('CIRCLE') if c.dxf.layer=='BORE_PLUS'}
+        for row in rear:
+            if row[0]==plate and row[4]=='tie M4':
+                x,h=map(float,row[2:4])
+                assert (x,h,8) in cb and h+z-140 in groups['rear'][2]
+    items=read('BOM_Z40.csv')
+    assert len({r[0] for r in items})==len(items)
+    assert next(r[2:4] for r in items if r[0]=='A02')==['2','20×20×200']
+    assert sum(int(r[2]) for r in read('Screws_XYZ_chain.csv'))==299
+    drawings=list((target/'DXF').glob('*.dxf'))
+    assert len(drawings)==8
+    for path in drawings:
+        doc=ezdxf.readfile(path)
+        assert doc.units==ezdxf.units.MM and not doc.audit().has_errors
+    print('Solid Z40: 15 taps per bar, 8 DXFs, plate datums and purchase lists OK')
 
 def print_files():
     parts = ['01_Base','02_Left','Right_X']
@@ -97,5 +129,6 @@ def documentation():
 if __name__=='__main__':
     screw_lists()
     drawings()
+    solid_z()
     print_files()
     documentation()

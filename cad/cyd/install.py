@@ -73,7 +73,7 @@ d.saveAs(str(dest))
 App.closeDocument(d.Name)
 d=App.openDocument(str(dest))
 d.recompute()
-assert sum(hasattr(o,'StepID') for o in d.Objects)==636 and len(d.TinyBee.Group)==86
+assert sum(hasattr(o,'StepID') for o in d.Objects)==514 and len(d.TinyBee.Group)==86
 assert len(d.TouchPanel.Group)==41 and len(d.Emergency.Group)==8
 assert all(o.Visibility for o in d.Emergency.Group)
 base_after=next(o.Shape for o in d.Objects if getattr(o,'StepID',None)=='01_Base')
@@ -83,5 +83,5 @@ check={o.Label:o.Shape for o in d.TouchPanel.Group+d.Emergency.Group}
 check['04_TinyBee_Tray_CYD']=next(o.Shape for o in d.TinyBee.Group if o.Label=='01_Tray')
 for n,s,c in data:
     assert abs(s.Volume-check[n].Volume)<.01 and (s.Solids[0].CenterOfMass-check[n].Solids[0].CenterOfMass).Length<.001,n
-print('Full assembly placement and volume OK: 633 + 86 + 41 + 8')
+print('Full assembly placement and volume OK: 511 + 86 + 41 + 8')
 App.closeDocument(d.Name)

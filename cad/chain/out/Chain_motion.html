@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB160 · Ход кабельной цепи</title>
+<style>
+*{box-sizing:border-box}body{background:#e8eff0;color:#153040;font-family:system-ui,sans-serif;margin:0;padding:clamp(10px,2.4vw,36px)}main{max-width:980px;margin:auto}h1{font-size:clamp(21px,4vw,32px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 16px}
+small,.note{font-size:13px;color:#42596b}small{font-weight:650;letter-spacing:.1em}section{border-radius:16px;background:white;padding:16px;margin:12px 0}svg{display:block;width:100%;height:auto}.flex{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+b{font-size:15px}.stat{color:#00615c;font-variant-numeric:tabular-nums}button{background:#e5efee;color:#16434e;font-size:14px;cursor:pointer;border:none;border-radius:8px;padding:10px 15px}button:hover,button:focus{background:#c9e8e4}button:first-child{background:#076c67;color:white}label{display:grid;grid-template-columns:20px auto 80px;gap:10px;align-items:center;min-height:44px;font-weight:650}output{text-align:right;font-variant-numeric:tabular-nums}input{width:100%;accent-color:#08736b;cursor:pointer}p{line-height:1.45;margin:8px 0}.tools{margin-top:10px;justify-content:flex-start}.tag{display:inline-block;background:#ffe8d6;color:#99420a;font-weight:650;padding:4px 10px;border-radius:6px;font-size:13px}.params{font-size:14px;text-align:right}svg text{font:9px system-ui;fill:#3a5368}
+</style>
+<main><small>PCB160 &nbsp; / &nbsp; R01 M8 &nbsp; · &nbsp; CYD</small><h1>Проводка головки</h1>
+<section><div class="flex"><b>Цепь над порталом · вид спереди</b><span class="stat">17 × 20 мм &nbsp; · &nbsp; R50</span></div>
+<svg viewBox="-255 -15 515 230" role="img" aria-label="Перемещение кабельной цепи по оси X">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#edf2f2" stroke-width=".7"/></pattern></defs>
+<rect x="-250" y="-10" width="505" height="218" fill="url(#grid)"/>
+<path d="M-237 198V160Q-237 120 -197 120H0" stroke="#455976" fill="none" stroke-width="4"/>
+<rect x="-194" y="143" width="388" height="40" rx="3" fill="#bac7d0"/>
+<path d="M-194 162H194" stroke="white" stroke-width="5"/>
+<rect x="-174" y="130" width="180" height="13" fill="#137970"/>
+<rect x="6.4" y="131.5" width="169.6" height="11.5" fill="#137970"/>
+<rect x="-16" y="126" width="16" height="4" fill="#253544"/>
+<g id="arm"><path d="M24 30H40V97H24Z" fill="#11857b"/><rect x="-40" y="97" width="80" height="8" fill="#a2b3c2"/>
+<rect x="-21" y="57" width="42" height="40" rx="2" fill="#45576b"/><rect x="-20" y="33" width="40" height="24" rx="3" fill="#233746"/>
+<rect x="-48" y="105" width="96" height="82" rx="3" fill="#859baa"/><g id="spindle"><rect x="-27" y="148" width="54" height="110" rx="4" fill="#d2dee6"/><rect x="-28" y="148" width="56" height="38" rx="4" fill="#34495c"/></g></g>
+<path id="saddle" stroke="#ea7735" fill="none" stroke-width="5" stroke-linecap="round"/>
+<path id="run" fill="none" stroke="#243445" stroke-width="13"/>
+<g id="chain"></g><circle r="3" cx="0" cy="120" fill="#00b094"/><circle id="endpoint" r="3" cy="20" fill="#00b094"/>
+<text x="-237" y="10">Схема, мм</text><text x="-237" y="29" id="below"></text><text x="-237" y="44" id="above"></text>
+</svg>
+<label>X<input id="xx" type="range" min="-90" max="90" value="0"><output id="xout"></output></label>
+<label>Z<input id="zz" type="range" min="-20" max="20" value="0"><output id="zout"></output></label>
+<div class="flex tools"><button id="play">Показать ход</button><button id="left">−90</button><button id="home">В ноль</button><button id="right">+90</button></div></section>
+<section><div class="flex"><b>Петля шпинделя · вид сверху</b><span class="tag">BLDC · R45</span></div>
+<svg viewBox="-252 -8 504 193" aria-label="Свободная петля кабеля BLDC">
+<rect x="-244" y="0" width="488" height="180" fill="url(#grid)"/>
+<rect x="-194" y="47" width="388" height="20" rx="2" fill="#b9c9d4"/>
+<text x="231" y="168" text-anchor="end">К оператору ↓</text>
+<g id="plan"><rect x="-40" y="91" width="80" height="50" rx="2" fill="#aec1cd"/><circle cy="116" r="20" fill="#45576b"/><circle cy="175" r="27" fill="#1e3c4c"/><circle cy="175" r="7" fill="#ef9454"/><rect x="24" y="12" width="16" height="110" fill="#087572"/>
+<path id="loop" fill="none" stroke="#e77533" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
+<div class="flex"><span class="note">Вылет петли влево от оси шпинделя</span><b class="stat" id="reach"></b></div></section>
+<p class="note">Схема показывает расчётную геометрию кабеля. Его вес и провисание не моделируются. Перемещения на экране не управляют станком. При опущенной фрезе допустимый ход зависит от заготовки и крепежа.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),xx=$('xx'),zz=$('zz');
+function draw(){
+ const x=+xx.value,z=+zz.value,b=(340-Math.PI*50+40+x)/2,t=b-40-x,a=110+z/2;
+ $('xout').textContent=x+' мм';$('zout').textContent=z+' мм';
+ $('below').textContent='Низ   '+b.toFixed(1)+' мм';$('above').textContent='Верх   '+t.toFixed(1)+' мм';
+ $('reach').textContent=a+' мм';
+ $('run').setAttribute('d','M0 120H'+b+'a50 50 0 0 0 0 -100H'+(x+40));
+ $('endpoint').setAttribute('cx',x+40);
+ let links='';
+ for(let i=10;i<340;i+=20){
+  const u=Math.min(Math.PI,Math.max(0,(i-b)/50)),p=i<b?i:i>b+50*Math.PI?x+380-i:b+50*Math.sin(u),v=70+50*Math.cos(u);
+  links+='<g transform="translate('+p+' '+v+') rotate('+(-u*180/Math.PI)+')"><path d="M-9.6 10H9.6V0L7.4 -10H-7.4L-9.6 0Z" fill="#33485a" stroke="white" stroke-width=".6"/><circle r="3.2" fill="#a3bdc7"/></g>'
+ }
+ $('chain').innerHTML=links;
+ for(let id of ['arm','plan'])$(id).setAttribute('transform','translate('+x+' 0)');
+ $('spindle').setAttribute('transform','translate(0 '+(-z)+')');
+ $('saddle').setAttribute('d','M'+(x+40)+' 20H'+(x-a)+'H'+(x-45)+'a45 45 0 0 1 45 45V'+(148-z));
+ $('loop').setAttribute('d','M40 25H'+(45-a)+'a45 45 0 0 0 -45 45V130a45 45 0 0 0 45 45H0');
+}
+let active=0;
+function stop(){if(active)cancelAnimationFrame(active);active=0;$('play').textContent='Показать ход'}
+function frame(time){xx.value=Math.round(90*Math.sin(time/1900));draw();active=requestAnimationFrame(frame)}
+$('play').onclick=()=>{if(active)stop();else{$('play').textContent='Пауза';active=requestAnimationFrame(frame)}};
+for(let [n,v] of [['left',-90],['home',0],['right',90]])$(n).onclick=()=>{stop();xx.value=v;if(n==='home')zz.value=0;draw()};
+xx.oninput=zz.oninput=()=>{stop();draw()};draw();
+</script></html>

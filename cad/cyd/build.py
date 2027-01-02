@@ -110,7 +110,7 @@ src.recompute()
 context={o.StepID:o.Shape.copy() for o in src.Objects if hasattr(o,'StepID')}
 colors={o.StepID:o.Tint for o in src.Objects if hasattr(o,'StepID')}
 ctrl={o.Label:o.Shape.copy() for o in src.TinyBee.Group}
-assert len(context)==636 and len(ctrl)==86
+assert len(context)==514 and len(ctrl)==86
 oldbase=context['01_Base']
 base=es.omit_old_bores(src)
 context['01_Base']=base

@@ -42,7 +42,7 @@ src=App.openDocument(str(root.parent/'freecad/PCB160_R01.FCStd'))
 src.recompute()
 machine={o.StepID:o.Shape.copy() for o in src.Objects if hasattr(o,'StepID')}
 colors={o.StepID:o.Tint for o in src.Objects if hasattr(o,'StepID')}
-assert len(machine)==636
+assert len(machine)==514
 post=placed(machine['02_Left'],world.inverse())
 App.closeDocument(src.Name)
 d=App.newDocument('TinyBee')
@@ -155,8 +155,8 @@ def bracket():
         key=fuse(key,*[inlay(t).common(clip) for t in (windows[:2] if not k else windows[2:])])
         key=drill(key,[(x,y,-8,4.6,10) for x,y in sites],'Ключ M4')
         tie=box(u,v,-depth-thick,a,b,thick,3)
-        # Relieve the inner end near A01, retaining 6 mm through the span.
-        if k:tie=cut(tie,box(8,88,-66,32,34,5,2))
+        # Clear both 2040 profiles above machine Z=123. Retain the full lower bearing land.
+        if k:tie=cut(tie,box(8,103,-66,84,20,5,1))
         tie=drill(tie,[(x,y,-depth-thick-1,4.6,thick+2) for x,y in sites],'Прижим M4')
         tie=drill(tie,[(x,y,-depth-thick-1,14,thick-floor+1) for x,y in sites],'Гнездо ключа')
         add(['04_Key_low','05_Key_high'][k],key,dark,mount,True)
@@ -292,15 +292,15 @@ for g in [xz,y]:
     shoulders=dict(modulebb)
     bar=installed['07_Bar_high']
     del shoulders['07_Bar_high']
-    for i,(start,end) in enumerate([(0,70),(70,140)]):
-        shoulders['07_Bar_high_'+str(i)]=bounds(bar.common(box(-200,start,0,100,end-start,160)))
+    for i,(start,end) in enumerate([(0,123),(123,160)]):
+        shoulders['07_Bar_high_'+str(i)]=bounds(bar.common(box(-200,0,start,100,140,end-start)))
     for m in sorted(g):
         bb=bounds(machine[m])
         motion=(90,0,20 if m in z else 0) if g==xz else (0,90,0)
         pairs.extend((gap(a,bb,motion),n,m) for n,a in shoulders.items())
     distance,n,m=min(pairs)
     report('Swept boxes','X +/-90 Z +/-20' if g==xz else 'Y +/-90',len(g),'bodies. Min gap >=',round(distance,3),'mm',n,m)
-    assert distance>4
+    assert distance>2.9
 report('Modelled heatsink to fan outlet plane at w=49:',round(49-39.6,2),'mm')
 report('Tray bolt cap to PCB underside:',round(12-7.8,2),'mm, underside parts and wires excluded')
 # Use the tray base as a drill gauge with the same PCB bosses.

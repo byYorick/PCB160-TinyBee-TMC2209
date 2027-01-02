@@ -1,0 +1,28 @@
+Home 91 route components vs 607 bodies. Exact checks 1480
+01_Fixed closed, mm 180.0 64.0 23.0 solid cm3 155.81
+02_Run closed, mm 169.6 64.0 18.0 solid cm3 129.58
+03_Arm closed, mm 74.0 126.0 20.0 solid cm3 44.79
+STEP round-trip 91 valid
+Z40_Solid 141 STEP valid
+A09 1 STEP valid
+A10 1 STEP valid
+X_Back_192 1 STEP valid
+X_Back_262 1 STEP valid
+A02L 1 STEP valid
+A01 1 STEP valid
+A12 1 STEP valid
+Hall OD 4.5 sections and total mm 431.1 340.0 136.5 907.6
+Brake OD 3.8 sections and total mm 511.1 340.0 178.9 1030.0
+StepZ OD 5.0 sections and total mm 506.5 340.0 233.3 1079.8
+BLDC OD 6.0 sections and total mm 471.7 340.0 480.1 1291.7
+Y swept bounds 32 bodies: highest Z 92.6 leftmost X -107.5
+Constant cable lengths: 181 X positions x 3 Z positions within 0.001 mm
+X -90 Z -20 exact interference checks 496
+X -90 Z 0 exact interference checks 468
+X -90 Z 20 exact interference checks 449
+X 0 Z -20 exact interference checks 506
+X 0 Z 20 exact interference checks 456
+X 90 Z -20 exact interference checks 512
+X 90 Z 0 exact interference checks 484
+X 90 Z 20 exact interference checks 464
+Geometry only. Connectors, cable stiffness, hoses, tie installation and load tests pending.

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<rect width="210" height="297" fill="white"/>
+<text x="16" y="18" font-family="DejaVu Sans" font-size="3.5" fill="#087572" font-weight="700">PCB160    /    Z40     •     A02     /     2 шт.</text>
+<text x="16" y="31" font-family="DejaVu Sans" font-size="7" fill="#183440" font-weight="700">Квадрат 20 × 20 × 200</text>
+<text x="17" y="45" font-family="DejaVu Sans" font-size="3.6" fill="#183440" font-weight="700">Рельс  •  M3</text>
+<rect x="17" y="52" width="20" height="200" stroke="#183440" fill="none" stroke-width=".2"/>
+<path d="M27 52 L27 252" stroke="#087572" stroke-width="0.1"/>
+<circle cx="27" cy="237" r="1.25" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M23 237 L31 237" stroke="#087572" stroke-width="0.12"/>
+<text x="40" y="238.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">15</text>
+<circle cx="27" cy="212" r="1.25" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M23 212 L31 212" stroke="#087572" stroke-width="0.12"/>
+<text x="40" y="213.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">40</text>
+<circle cx="27" cy="187" r="1.25" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M23 187 L31 187" stroke="#087572" stroke-width="0.12"/>
+<text x="40" y="188.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">65</text>
+<circle cx="27" cy="162" r="1.25" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M23 162 L31 162" stroke="#087572" stroke-width="0.12"/>
+<text x="40" y="163.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">90</text>
+<circle cx="27" cy="137" r="1.25" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M23 137 L31 137" stroke="#087572" stroke-width="0.12"/>
+<text x="40" y="138.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">115</text>
+<circle cx="27" cy="112" r="1.25" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M23 112 L31 112" stroke="#087572" stroke-width="0.12"/>
+<text x="40" y="113.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">140</text>
+<circle cx="27" cy="87" r="1.25" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M23 87 L31 87" stroke="#087572" stroke-width="0.12"/>
+<text x="40" y="88.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">165</text>
+<text x="17" y="260" font-family="DejaVu Sans" font-size="3.3" fill="#087572" font-weight="700">НИЗ    /    0</text>
+<text x="70" y="45" font-family="DejaVu Sans" font-size="3.6" fill="#183440" font-weight="700">Плиты  •  M4</text>
+<rect x="70" y="52" width="20" height="200" stroke="#183440" fill="none" stroke-width=".2"/>
+<path d="M80 52 L80 252" stroke="#087572" stroke-width="0.1"/>
+<circle cx="80" cy="232" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 232 L84 232" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="233.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">20</text>
+<circle cx="80" cy="207" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 207 L84 207" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="208.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">45</text>
+<circle cx="80" cy="181" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 181 L84 181" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="182.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">71</text>
+<circle cx="80" cy="129" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 129 L84 129" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="130.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">123</text>
+<circle cx="80" cy="107" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 107 L84 107" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="108.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">145</text>
+<circle cx="80" cy="77" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 77 L84 77" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="78.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">175</text>
+<text x="70" y="260" font-family="DejaVu Sans" font-size="3.3" fill="#087572" font-weight="700">НИЗ    /    0</text>
+<text x="117" y="45" font-family="DejaVu Sans" font-size="3.6" fill="#183440" font-weight="700">Оба торца  •  M5</text>
+<rect x="117" y="52" width="20" height="20" stroke="#183440" fill="none" stroke-width=".2"/><circle cx="127" cy="62" r="2.1" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M122 62 L132 62" stroke="#087572" stroke-width="0.12"/>
+<path d="M127 57 L127 67" stroke="#087572" stroke-width="0.12"/>
+<text x="142" y="63" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">центр 10 × 10</text>
+<text x="117" y="91" font-family="DejaVu Sans" font-size="3.35" fill="#087572" font-weight="700">Глухие резьбы, мм</text>
+<text x="117" y="98" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">М3   •   сверло 2,5   /   резьба 10</text>
+<text x="117" y="105" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">М4   •   сверло 3,3   /   резьба 10</text>
+<text x="117" y="112" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">М5   •   сверло 4,2</text>
+<text x="117" y="119" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">Снизу резьба 11, сверху 16.</text>
+<text x="117" y="126" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400"></text>
+<text x="117" y="133" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">База одна для обеих граней.</text>
+<text x="117" y="140" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">Перевернуть вокруг длинной</text>
+<text x="117" y="147" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">оси, сохраняя низ заготовки.</text>
+<text x="117" y="154" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400"></text>
+<text x="117" y="161" font-family="DejaVu Sans" font-size="3.35" fill="#087572" font-weight="700">Контроль нижнего М5</text>
+<text x="117" y="168" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">Глубина до острия сверла</text>
+<text x="117" y="175" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">не более 13 мм. Применить</text>
+<text x="117" y="182" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">донный метчик и проверить</text>
+<text x="117" y="189" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">полную резьбу на образце.</text>
+<text x="117" y="196" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400"></text>
+<text x="117" y="203" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">Сверлить с ограничителем.</text>
+<text x="117" y="210" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">Шаблон для разметки.</text>
+<text x="117" y="217" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">После печати проверить</text>
+<text x="117" y="224" font-family="DejaVu Sans" font-size="3.35" fill="#183440" font-weight="400">масштаб и центры.</text>
+<path d="M17 276 L117 276" stroke="#183440" stroke-width="0.3"/>
+<path d="M17 273 L17 279" stroke="#183440" stroke-width="0.25"/>
+<path d="M117 273 L117 279" stroke="#183440" stroke-width="0.25"/>
+<text x="123" y="277" font-family="DejaVu Sans" font-size="3.5" fill="#183440" font-weight="700">100 мм    /    A4    /    1:1</text>
+</svg>

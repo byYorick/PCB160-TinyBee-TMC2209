@@ -6,7 +6,7 @@ Module vs machine in reference pose: 13 exact checks passed
 06_Bar_low contact area estimate mm2 2193
 05_Key_high contact area estimate mm2 974
 07_Bar_high contact area estimate mm2 974
-Swept boxes X +/-90 Z +/-20 150 bodies. Min gap >= 4.482 mm Post_50 A02L
+Swept boxes X +/-90 Z +/-20 136 bodies. Min gap >= 3.0 mm 07_Bar_high_0 A02L
 Swept boxes Y +/-90 32 bodies. Min gap >= 27.735 mm 06_Bar_low Table_215x210
 Modelled heatsink to fan outlet plane at w=49: 9.4 mm
 Tray bolt cap to PCB underside: 4.2 mm, underside parts and wires excluded
@@ -17,5 +17,5 @@ Tray bolt cap to PCB underside: 4.2 mm, underside parts and wires excluded
 04_Key_low STL 1612 triangles 22.0 cm3 solid True 1
 05_Key_high STL 760 triangles 10.0 cm3 solid True 1
 06_Bar_low STL 1828 triangles 32.3 cm3 solid True 1
-07_Bar_high STL 1112 triangles 8.8 cm3 solid True 1
+07_Bar_high STL 1008 triangles 8.0 cm3 solid True 1
 STEP readback: 86 valid, installed coordinates
