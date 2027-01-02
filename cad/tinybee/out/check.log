@@ -1,0 +1,21 @@
+Bodies: 86 + 1 reference. All valid.
+Grille: 55 apertures, 1441 mm2 before filter
+Module exact overlap checks: 199 passed
+Module vs machine in reference pose: 13 exact checks passed
+04_Key_low contact area estimate mm2 2193
+06_Bar_low contact area estimate mm2 2193
+05_Key_high contact area estimate mm2 974
+07_Bar_high contact area estimate mm2 974
+Swept boxes X +/-90 Z +/-20 150 bodies. Min gap >= 4.482 mm Post_50 A02L
+Swept boxes Y +/-90 32 bodies. Min gap >= 27.735 mm 06_Bar_low Table_215x210
+Modelled heatsink to fan outlet plane at w=49: 9.4 mm
+Tray bolt cap to PCB underside: 4.2 mm, underside parts and wires excluded
+00_Fit STL 5820 triangles 34.2 cm3 solid True 1
+01_Tray STL 17760 triangles 211.6 cm3 solid True 1
+02_Lid STL 3756 triangles 57.8 cm3 solid True 1
+03_Grille STL 3772 triangles 9.8 cm3 solid True 1
+04_Key_low STL 1612 triangles 22.0 cm3 solid True 1
+05_Key_high STL 760 triangles 10.0 cm3 solid True 1
+06_Bar_low STL 1828 triangles 32.3 cm3 solid True 1
+07_Bar_high STL 1112 triangles 8.8 cm3 solid True 1
+STEP readback: 86 valid, installed coordinates

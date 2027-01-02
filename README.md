@@ -4,6 +4,8 @@
 
 [Аудит модели и проверка перед изготовлением](reports/audit.md) · [Сводная спецификация](bom/parts.csv) · [Проверка FreeCAD](cad/freecad/check.log)
 
+**Блок управления на левой стойке** · [Станок с TinyBee в FreeCAD](cad/tinybee/out/PCB160_With_TinyBee.FCStd) · [Корпус и охлаждение](cad/tinybee/README.md) · [Шаблон для примерки](cad/tinybee/out/STL/00_Fit.stl) · [Крепёж блока](cad/tinybee/BOM.csv)
+
 **Основной редактор — FreeCAD 1.0.** [Скачать редактируемую сборку](cad/freecad/PCB160_R01.FCStd) · [Настройка размеров](cad/freecad/README.md) · [Экспорт STEP и STL](cad/freecad/PCB160_Export.FCMacro). Начните с таблицы «00 Параметры · мм». Для открытия нужен только файл FCStd.
 
 **Перед сборкой** проверьте [длину винтов](cad/t2c/z40/SCREWS.md). Для 48 винтов кареток нужна подгонка. [Калькулятор запаса](cad/t2c/z40/out/Screw_check.html) · [Ведомость по соединениям](cad/t2c/z40/out/Screw_limits.csv)
