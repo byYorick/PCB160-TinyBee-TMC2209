@@ -39,7 +39,7 @@ for name,w,h,s,centre,baseY,anchor,depth in [('Front',50,20,'-',25,8,18,6),('Rea
     save()
     view(name+'Cap','XZ',26,26)
     holes([4,22],[6.5,19.5],3.4)
-    if name=='Front':holes([13],[13],0,'+',2,12)
+    if name=='Front':holes([13],[13],0,'+',4,12)
     else:holes([13],[13],12)
     save()
 view('Flange','XZ',80,50)
@@ -67,7 +67,7 @@ for n,m,g,vs,fs in json.loads(gzip.decompress((D/'scene.json.gz').read_bytes()))
     if g!='Y':continue
     vol=abs(np.linalg.det(np.array(vs)[np.array(fs)]).sum()/6e6)
     kg=vol*{'Table_215x210':2.7,'POM_spoilboard':1.41,'FR4_blank':1.9,'YD_Nut':8.7}.get(n,7.85)
-    if n=='MGN12H':kg=.054*4
+    if n.startswith('Ytruck_'):kg=.054
     mass+=kg
     print(n,round(kg,4),'kg')
 a=.5;eta=.25;lead=.002;cut=10;drag=8

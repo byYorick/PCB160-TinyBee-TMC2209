@@ -38,11 +38,11 @@ def screw(d,L):
     key={3:2.5,4:3,5:4,6:5}[d]
     a=cyl('z',0,0,-L/2,d-.06,L).fuse(cyl('z',0,0,d/2,hd,d))
     return a-b.Pos(0,0,d)*b.extrude(b.RegularPolygon(key/sqrt(3),6),amount=d*.55,both=True)
-def button():
+def button(L=10):
     # ISO 7380-1 M5 head envelope (crown simplified).
     cap=cyl('z',0,0,1.375,9.5,2.75)
     cap=b.fillet(cap.edges().sort_by(b.Axis.Z)[-1:],1.6)
-    return cap.fuse(cyl('z',0,0,-5,4.94,10))-b.Pos(0,0,2.75)*b.extrude(b.RegularPolygon(3/sqrt(3),6),amount=1.6,both=True)
+    return cap.fuse(cyl('z',0,0,-L/2,4.94,L))-b.Pos(0,0,2.75)*b.extrude(b.RegularPolygon(3/sqrt(3),6),amount=1.6,both=True)
 def piece(name,shape,mat='spacer',g='Xfixed'):
     put(name,shape,mat,g)
     write_step(shape,OUT/(name+'.step'))
@@ -76,7 +76,7 @@ def drive(cheeks):
             for h in (237,257):
                 bearing-=cyl('y',x,122,h,3,10)
                 cheeks[s]=cheeks[s]-cyl('y',x,132,h,3.4,14)-cyl('y',x,137,h,6.2,4.4)
-                fast(f'X_HousingBolt_{x}_{h}',x,134.8,h,3,16,'-y')
+                fast(f'X_HousingBolt_{x}_{h}',x,134.8,h,3,14,'-y')
         piece('X_Housing_'+str(s),bearing,'web')
         piece('X_Lid_'+str(s),cover,'alu')
     for a,e,d,n in [(162,164,9,'Collar'),(164,170,17,'706A'),(170,176,17,'706B'),(176,180.5,9,'Spacer'),(180.5,185,11,'LockM6'),(-170,-164,17,'606ZZ')]:
@@ -87,9 +87,9 @@ def drive(cheeks):
     pad=rect(172.5,140,247,40,4,80)
     for x in (162,183):
         for h in (222,272):
-            ext=ext-cyl('y',x,146,h,5.5,10)-cyl('y',x,147.75,h,9.5,6.5)
+            ext=ext-cyl('y',x,146,h,5.5,10)-cyl('y',x,148.2,h,10.5,5.6)
             pad-=cyl('y',x,140,h,5.5,6)
-            fast(f'X_ExtBolt_{x}_{h}',x,144.5,h,5,25,'-y')
+            put(f'X_ExtBolt_{x}_{h}',b.Pos(x,145.4,h)*b.Rot(-90,0,0)*button(25),'dark')
     flange=rect(246,112,247,8,60,60)-shaft(241,251,23)
     for h in (222,247,272):
         ext=ext-cyl('y',246,146,h,4.5,10)-cyl('y',246,148.25,h,8,5.5)
@@ -105,7 +105,7 @@ def drive(cheeks):
         piece(n,obj,m)
     put('X_NEMA17',motor,'black');put('X_Pilot',shaft(248,250,22),'metal')
     put('X_MotorShaft',shaft(225,248,5),'steel')
-Y_OLD={'02_Motor_mount','NEMA17','Motor_screws','T8x2','03_Guard','04_Nut_bracket','Brass_nut','Nut_screws','M4_holder'}
+Y_OLD={'M3_carriages','M4_pad','MGN12H','02_Motor_mount','NEMA17','Motor_screws','T8x2','03_Guard','04_Nut_bracket','Brass_nut','Nut_screws','M4_holder'}
 def ydrive():
     # Coordinates in assembly mm. Y increases towards the motor.
     def shaft(lo,hi,d):return cyl('y',0,(lo+hi)/2,43,d,hi-lo)
@@ -129,16 +129,17 @@ def ydrive():
         w,t,face,sign,anchor,spacing=(80,25,133,1,115,26) if rear else (50,20,-136,-1,-128,18)
         blockY=rect(0,face-sign*t/2,38.5,w,t,45)-shaft(-140,140,13)
         blockY-=shaft(121,134,17) if rear else shaft(-137,-130,17)
-        lid=rect(0,face+sign*2,43,26,4,26)
-        lid-=shaft(132,138,12) if rear else shaft(-138,-135,12)
+        lid_t=4 if rear else 6
+        lid=rect(0,face+sign*lid_t/2,43,26,lid_t,26)
+        lid-=shaft(132,138,12) if rear else shaft(-140,-135,12)
         for x in [-spacing,spacing]:
             blockY=blockY-cyl('z',x,anchor,39,5.5,48)-cyl('z',x,anchor,57.5,9.5,9)
             fixed(f'Anchor_{side}_{x}',b.Pos(x,anchor,53)*screw(5,90),'dark')
         for x in (-9,9):
             for z in (36.5,49.5):
-                lid-=cyl('y',x,face+sign*2,z,3.4,6)
+                lid-=cyl('y',x,face+sign*lid_t/2,z,3.4,lid_t+2)
                 blockY-=cyl('y',x,face-sign*5,z,3,12)
-                fast(f'YD_CapBolt_{side}_{x}_{z}',x,face+4*sign,z,3,12,'-y' if rear else '+y','Yfixed')
+                fast(f'YD_CapBolt_{side}_{x}_{z}',x,face+lid_t*sign,z,3,12,'-y' if rear else '+y','Yfixed')
         if rear:
             for x in (-34,34):
                 for z in (30,50):blockY-=cyl('y',x,125,z,5,18)
@@ -185,9 +186,9 @@ def build():
                 put(f'Y_TopNut_{u}_{y}',b.Pos(u,y,48)*b.Rot(0,0,90)*sl3,'tnut','Yfixed')
                 put(f'Y_TopBolt_{u}_{y}',b.Pos(u,y,52.8)*b3,'dark','Yfixed')
             for y in range(-100,101,50):
-                strip=strip-cyl('z',u,y,22,5.5,14)-cyl('z',u,y,18.5,9.5,7)
+                strip=strip-cyl('z',u,y,22,5.5,14)-cyl('z',u,y,18.3,9.5,6.6)
                 put(f'Y_FootNut_{u}_{y}',b.Pos(u,y,28)*b.Rot(180,0,90)*sl5,'tnut','Yfixed')
-                put(f'Y_PadBolt_{u}_{y}',b.Pos(u,y,22)*b.Rot(180,0,0)*screw(5,12),'dark','Yfixed')
+                put(f'Y_PadBolt_{u}_{y}',b.Pos(u,y,21.6)*b.Rot(180,0,0)*screw(5,12),'dark','Yfixed')
         for y in [-122,-39,39,122]:
             strip-=cyl('z',x,y,22,5,14)
             put(f'Rail_bolt_{x}_{y}',b.Pos(x,y,-31.5)*b.Rot(180,0,0)*b55,'bolt','Yfixed')
@@ -213,9 +214,9 @@ def build():
     tools=[]
     for h in (202,222,272,292):
         for x in [-125,-75,-25,25,75,125]:
-            tools.append(cyl('y',x,130,h,5.5,10).fuse(cyl('y',x,132.5,h,10.5,5)))
+            tools.append(cyl('y',x,130,h,5.5,10).fuse(cyl('y',x,132.7,h,10.5,4.6)))
             put(f'X_WebNut_{h}_{x}',b.Pos(x,126,h)*b.Rot(-90,0,0)*sl5,'tnut')
-            put(f'X_LowM5_{h}_{x}',b.Pos(x,130,h)*b.Rot(-90,0,0)*low,'dark')
+            put(f'X_LowM5_{h}_{x}',b.Pos(x,130.4,h)*b.Rot(-90,0,0)*low,'dark')
     piece('X_Web',web.cut(*tools),'web')
     cheeks={}
     for s in (-1,1):
@@ -232,8 +233,8 @@ def build():
                 post-=cyl('y',x,132,h,5.5,14)
                 put(f'X_EndNut_{h}_{x}',b.Pos(x,126,h)*b.Rot(-90,0,0)*sl5,'tnut')
                 if s==1 and h in (222,272):continue
-                post-=cyl('y',x,135.5,h,9.5,7)
-                fast(f'X_EndM5_{h}_{x}',x,132,h,5,12,'-y')
+                post-=cyl('y',x,135.7,h,9.5,6.6)
+                fast(f'X_EndM5_{h}_{x}',x,132.4,h,5,12,'-y')
         piece(f'X_Foot_{s}',foot)
         cheeks[s]=post
     drive(cheeks)
@@ -261,6 +262,24 @@ def generate():
             x,h=map(int,o.label.split('_')[-2:])
             h2={202:212,242:282}[h]
             put(f'X_block_{x}_{h2}',b.Pos(0,0,h2-h)*o.solids()[0],'bright','XZ')
+        # The old table represented M4 at the tap-drill diameter. Use a nominal
+        # through thread and matching shank envelope for clearance checks.
+        if o.label=='Table_215x210':
+            table=o.solids()[0]
+            for x in (-95,95):
+                for y in (-83,83):
+                    table-=cyl('z',x,y,75,4,14)
+                    put(f'M4_pad_{x}_{y}',b.Pos(x,y,86.5)*screw(4,12),'dark','Y')
+            put(o.label,table,'steel','Y')
+        if o.label=='MGN12H':
+            for truck in o.solids():
+                x,y,_=map(round,truck.bounding_box().center())
+                for xc in (x-10,x+10):
+                    for yc in (y-10,y+10):
+                        # Refill the last 0.5 of the previous 4 mm pilot.
+                        truck=truck.fuse(cyl('z',xc,yc,65.2,3.1,.6))
+                        put(f'M3_carriages_{xc}_{yc}',b.Pos(xc,yc,77.7)*screw(3,11.7),'dark','Y')
+                put(f'Ytruck_{x}_{y}',truck,'blue','Y')
     mesh_export()
     keep={o.label:o for o in old.children if not omit(o.label) and not o.label.startswith('X_block_')}
     # Exact interference against all retained structure, including rail screws and square nuts.

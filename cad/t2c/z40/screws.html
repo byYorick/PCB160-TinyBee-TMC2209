@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB160 · Проверка длины винтов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#163d42;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1100px,94%);margin:32px auto}h1{font-size:clamp(23px,4vw,36px);line-height:1.2;margin:8px 0 12px;letter-spacing:-.03em}
+h2{font-size:21px;margin:0 0 14px}p{margin:7px 0 16px}.sub{color:#547073;font-size:14px}.mark{font-weight:750;color:#06726d;letter-spacing:.11em;font-size:13px}
+section{padding:22px;border-radius:16px;background:white;margin:20px 0;box-shadow:0 1px 5px #00352d0d}
+button,input,select{background:white;color:inherit;border:1px solid #b7cfcc;border-radius:9px;padding:10px;font:inherit;max-width:100%;min-width:0}
+button{cursor:pointer}button.active,button:hover{background:#096d65;color:white}
+label{display:grid;gap:6px;min-width:0;font-size:14px}select{width:100%;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:22px}#readout{border-left:4px solid currentColor;padding:13px 15px;align-self:start;border-radius:4px}
+#readout b{font-size:20px}#readout p{margin:7px 0;font-size:15px}.ok{background:#e2f5ee;color:#066654}.warn{background:#fff1d9;color:#884606}.bad{background:#fff0eb;color:#992f18}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.tiles div{padding:12px;border-radius:12px;font-size:14px}.tiles b{display:block;font-size:26px}
+input[type=range]{width:100%;accent-color:#057368}input[type=number]{width:100%;font-size:17px}
+.inputs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}.scroll{overflow:auto;max-height:452px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e6edec;vertical-align:middle}
+th{background:#e9f1f0;position:sticky;top:0;font-size:13px}td:nth-last-child(-n+2){white-space:nowrap}td button{font-size:14px;text-align:left;border:none;color:#00665d;padding:3px}
+summary{cursor:pointer;margin:8px 0;font-weight:600}.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:670px){main{margin:18px auto}.grid{grid-template-columns:1fr;gap:8px}section{padding:14px}.tiles{gap:5px}.tiles div{padding:8px;font-size:12px}th,td{font-size:12px;padding:6px}td button{font-size:12px}.hide{display:none}.inputs{gap:7px}label{font-size:13px}.flex{gap:6px}button{padding:7px}}
+</style>
+<main>
+<div class="mark">PCB160　 /　 R01 M8　 ·　 355 ВИНТОВ</div>
+<h1>Проверка длины винтов</h1>
+<p>Измеряйте винт от опорной поверхности под головкой до торца. Расчётный запас до упора — минимум 0,5 мм.</p>
+<section id="single">
+<h2>Один винт</h2>
+<div class="grid"><div>
+<label>Место установки<select id="joint"></select></label>
+<p class="sub" id="spec"></p>
+<label>Измеренная длина под головкой, мм<input type="number" step=".1" min="0" id="len"></label>
+<div class="inputs"><label>Толщина пакета от опоры головки до входа в резьбу, мм<input id="pack" type="number" step=".01" min="0" placeholder="По замеру"></label>
+<label>Доступная глубина от входа в резьбу до упора, мм<input id="depth" type="number" step=".01" min="0" placeholder="По замеру"></label></div>
+<p class="sub" id="help"></p>
+<button id="reset">Вернуть размеры модели</button></div>
+<div id="readout" aria-live="polite"></div></div>
+</section>
+<section>
+<h2>Проверка всей партии</h2>
+<div class="flex"><b>К длине покупного винта</b><button data-d="0">Номинал</button><button data-d="1">+1 мм</button><button data-d="2">+2 мм</button><strong id="extra"></strong></div>
+<input id="delta" aria-label="Удлинение всей партии" type="range" min="0" max="2" step=".1" value="1">
+<div class="tiles"><div class="ok"><b id="ok"></b>Запас ≥ 0,5 мм</div><div class="warn"><b id="warn"></b>Запас &lt; 0,5 мм</div><div class="bad"><b id="bad"></b>Упор</div></div>
+<p class="sub">Сценарий до подгонки. Изменения в верхней форме влияют только на один винт. Подсчёт ниже использует размеры CAD. Нажмите на соединение для индивидуальной проверки.</p>
+<div class="scroll"><table><thead><tr><th>Соединение</th><th>Шт.</th><th class="hide">Покупка</th><th>В сборке</th><th>До упора</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section>
+<h2>Ходовые винты X, Y, Z</h2>
+<p>Между хвостовиком и валом мотора заложено 3 мм. Удлинение одного хвостовика на 1 или 2 мм оставит 2 или 1 мм. Дополнительный вылет вала двигателя тоже вычитается. У передней крышки Y запас 3 мм.</p>
+<p class="sub">Эти размеры действуют при неизменных уступах, посадках и положении опор. Сверьте минимальный зазор, глубину зажима по паспорту муфты и тепловое удлинение.</p>
+</section>
+<p class="sub">Предварительная проверка по STEP. В расчёте нет допуска головки, деформации PETG, сбега метчика и погрешности глубины сверления. Проверьте фактическую длину зацепления, допустимое усилие затяжки и свободное движение до включения приводов. «≥» означает нижнюю границу, проверено до 3 мм за концом винта в модели.</p>
+</main>
+<script>
+const data=/*DATA*/;
+const $=s=>document.getElementById(s),fmt=n=>Number(n.toFixed(3)).toLocaleString('ru-RU',{maximumFractionDigits:3});
+const statusOf=x=>x<=1e-6?'bad':x<.499999?'warn':'ok';
+const val=id=>$(id).valueAsNumber;
+const label=d=>d.axis+' · '+d.name;
+data.sort((a,b)=>a.gap-b.gap||label(a).localeCompare(label(b),'ru'));
+data.forEach((d,i)=>$('joint').add(new Option(label(d),i)));
+function setup(){
+ const d=data[+$('joint').value];
+ $('spec').textContent=d.iso+'  '+d.size+' · '+d.n+' шт. · '+d.seat+' · '+d.engage;
+ $('len').value=d.stock;
+ $('pack').value=d.pack??'';
+ $('depth').value=d.pack!==null && d.gap<3?Number((d.fitted+d.gap-d.pack).toFixed(4)):'';
+ $('help').textContent=d.kind==='Паз'?'Для паза отсчёт от поверхности профиля до первого касания торцом с учётом скосов. Проверьте Т-гайку отдельно.':'Для уточнения введите оба замера. Используйте допустимую глубину полной резьбы из паспорта, если она меньше глубины отверстия.';
+ calc()
+}
+function calc(){
+ const d=data[+$('joint').value],l=val('len'),p=val('pack'),h=val('depth'),el=$('readout');
+ const entered=$('depth').value!==''||$('pack').value!=='';
+ const both=Number.isFinite(p)&&Number.isFinite(h)&&p>=0&&h>0;
+ const prefill=d.pack!==null&&d.gap===3&&p===d.pack&&$('depth').value==='';
+ if(!(l>0)||(!both&&entered&&!prefill)||$('pack').validity.badInput||$('depth').validity.badInput){
+ el.className='warn';el.textContent='Укажите длину винта и оба замера либо верните размеры модели.';return}
+ const limit=d.fitted+d.gap;
+ const end=both?Math.min(limit,p+h):limit;
+ const gap=end-l,goal=Math.min(d.fitted,end-.5);
+ const danger=goal<=0||both&&(goal<=p||(d.kind==='Каретка' && Math.min(l,goal)-p<2.999999));
+ const short=l<d.fitted-1e-6;
+ const state=statusOf(gap);
+ const result=danger?'Проверьте размеры':short?'Проверьте зацепление':state==='bad'?'Винт упрётся':state==='warn'?'Мало запаса':'Есть запас по длине';
+ el.className=danger||short?'warn':state;
+ const trim=danger?'Недостаточно места для проектного захода. Проверьте посадку и длину резьбы до подгонки.':(!short&&state!=='ok')?'До проектной длины с учётом замера снять '+fmt(l-goal)+' мм. Сначала подтвердите достаточный заход.':'';
+ el.innerHTML='<b>'+result+'</b><p>Длина в сборке <strong>'+fmt(d.fitted)+' мм</strong></p><p>Остаток до упора '+(d.gap===3&&(!both||p+h>limit)?'≥ ':'')+fmt(gap)+' мм</p><p>'+trim+'</p><p>'+d.risk+'.</p><p>Проверка ограничена габаритом CAD. Отрицательный остаток означает пересечение. Слишком короткий винт может сорвать резьбу.</p>';
+}
+function batch(){
+ const d=val('delta'),count={ok:0,warn:0,bad:0};
+ $('extra').textContent='+'+fmt(d)+' мм';document.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('active',+b.dataset.d===d));
+ $('rows').innerHTML=data.map((a,i)=>{
+ const gap=a.gap+a.fitted-a.stock-d,cls=statusOf(gap);count[cls]+=a.n;
+ return '<tr><td><button data-i="'+i+'">'+label(a)+'</button></td><td>'+a.n+'</td><td class="hide">'+a.size+'</td><td>'+fmt(a.fitted)+'</td><td class="'+cls+'">'+(a.gap===3?'≥ ':'')+fmt(gap)+' мм</td></tr>'}).join('');
+ for(const k in count)$(k).textContent=count[k]
+}
+$('rows').onclick=e=>{if(e.target.dataset.i===undefined)return;$('joint').value=e.target.dataset.i;setup();$('len').value=Number((val('len')+val('delta')).toFixed(1));calc();$('single').scrollIntoView()};
+$('joint').onchange=$('reset').onclick=setup;
+for(const k of ['len','pack','depth'])$(k).oninput=calc;
+$('delta').oninput=batch;
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('delta').value=b.dataset.d;batch()});
+setup();batch();
+</script></html>

@@ -18,6 +18,8 @@ python clearance.py | tee out/clearance.log
 python drawings.py | tee out/drawings.log
 python blanks.py | tee out/blanks.log
 python fasteners.py | tee out/fasteners.log
+"$CAD_PYTHON" -u screw_audit.py | tee out/screw_audit.log
+python screw_report.py | tee out/screw_report.log
 for view in z drive exploded profiles rear full xdrive ydrive ybase ymount; do
     VIEW=$view RES=96 SAMPLES=24 blender --python-exit-code 1 -b -t 2 -P render.py
 done

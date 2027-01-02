@@ -33,7 +33,7 @@ for n in A:
     if n.startswith('X_bolt_'):check(n,'z',1,5,lambda k:pre(k) and (not k.startswith('X_') or k.startswith(('X_Foot','X_Cheek','X_bolt_','X_nut_'))))
     if n.startswith('X_EndM5_'):check(n,'y',1,4,lambda k:pre(k) and not k.startswith(('X_Ext','X_Shim')))
     if n.startswith('X_HousingBolt_'):check(n,'y',1,2.5,lambda k:pre(k) and not k.startswith(('X_Ext','X_Shim')))
-    if n.startswith('X_ExtBolt_'):check(n,'y',1,4,pre)
+    if n.startswith('X_ExtBolt_'):check(n,'y',1,3,pre)
     if n.startswith('X_ElbowBolt_'):check(n,'y',1,3,pre)
     if n.startswith('X_MotorBolt_'):check(n,'x',-1,2.5,lambda k:k.startswith(('X_Motor','X_Flange','X_NEMA','X_Pilot')))
     if n.startswith('X_CoverBolt_'):

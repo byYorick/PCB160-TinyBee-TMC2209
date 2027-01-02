@@ -35,9 +35,11 @@ def screw(prefix,axis,u,v,under,sgn,d,L,grp,moving=False):
     HD={3:5.5,4:7.,5:8.5}[d]
     key={3:2.5,4:3.,5:4.}[d]
     def loc(a):return (u,a,v) if axis=='y' else (u,v,a)
-    tip=under+sgn*L; outer=under-sgn*d
+    # Keep purchase sizes in labels, finish the carriage screws to 3 mm engagement.
+    fitted=L-.2 if prefix in ('X','truck') else L
+    tip=under+sgn*fitted; outer=under-sgn*d
     head=cyl(axis,*loc((outer+under)/2),HD,d)
-    rod=cyl(axis,*loc((tip+under)/2),d-.06,L)
+    rod=cyl(axis,*loc((tip+under)/2),d-.06,fitted)
     socket=b.extrude(b.RegularPolygon(key/math.sqrt(3),6),amount=d*.56,both=True)
     if axis=='y':socket=b.Rot(-90,0,0)*socket
     head=head-b.Pos(*loc(outer))*socket
@@ -70,9 +72,9 @@ def generate():
         rail=block(xc,51,222,12,8,175)
         for ht in (181,212,262,302):
             for xx in (xc-9.5,xc+9.5):
-                bar-=hole('A02'+k,'y',xx,ht,55,75,3.4,'M3',(55,58.2,6))
+                bar-=hole('A02'+k,'y',xx,ht,55,75,3.4,'M3',(55,61.2,6))
                 rear[level(ht)]-=hole(ids[level(ht)],'y',xx,ht,75,85,3,'M3 tap')
-                screw('bar','y',xx,ht,58.2,1,3,25,'bars')
+                screw('bar','y',xx,ht,61.2,1,3,20,'bars')
         # Bolts enter from +Y, outside the two X guides.
         for sign,heights in [(-1,(140,160)),(1,(252,315))]:
             for ht in heights:
@@ -131,9 +133,9 @@ def generate():
     for s in (-1,1):
         for h in (193,237):
             x=s*33
-            saddle-=hole('A05','y',x,h,.5,30,5.5,'mount M5',(.5,6,9.5))
+            saddle-=hole('A05','y',x,h,.5,30,5.5,'mount M5',(.5,8.5,9.5))
             slide-=hole('A03','y',x,h,30,42,5,'M5 tap through')
-            screw('mount','y',x,h,6,1,5,35,'saddle',True)
+            screw('mount','y',x,h,8.5,1,5,30,'saddle',True)
         for h in (204,226):
             x=s*36
             saddle-=hole('A05','y',x,h,.5,22,5,'clamp M5 tap')

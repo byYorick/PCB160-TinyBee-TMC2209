@@ -47,7 +47,7 @@ def rail_bar(key,x0):
         y=float(v)-55 if ax=='z' else ''
         side='Верх' if ax=='z' else ('Тыл' if k=='M4 tap' else 'Под рельсом')
         depth=float(end)-float(start)
-        desc='М'+d if 'tap' in k else 'Ø3,4 сквозное, цековка Ø6 на 3,2'
+        desc='М'+d if 'tap' in k else 'Ø3,4 сквозное, цековка Ø6 на 6,2'
         if cd:assert min(x,30-x)-float(cd)/2>=2.5
         a.append([side,x,y,z,desc,depth])
     return a
@@ -117,6 +117,6 @@ for y in [74,21]:
     label(-2,y,'0',ink,10,False,'right')
     label(217,y,'Z →',ink,11,True)
 label(0,-4,'На обоих длинных видах нижний торец детали слева. X направлен вниз, Z вправо.',ink,11)
-label(0,-13,'Отверстия Ø3,4 с цековками Ø6 глубиной 3,2 на X = 5,5 и 24,5. Резьбы по центру на X = 15.',ink,11)
+label(0,-13,'Отверстия Ø3,4 с цековками Ø6 глубиной 6,2 на X = 5,5 и 24,5. Резьбы по центру на X = 15.',ink,11)
 label(0,-22,'Глубины и координаты приведены в A02.csv. Перед обработкой сверить базирование и реальный рельс.',teal,10)
 fig.savefig(O/'A02.png',dpi=150)

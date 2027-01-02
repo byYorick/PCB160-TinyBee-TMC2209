@@ -13,9 +13,9 @@ for n,lo,hi in [('Tr8',-137,163),('606ZZ',-136,-130),('706A',121,127),('706B',12
     assert np.allclose(box(n)[:,1],[lo,hi]) and np.allclose(box(n).mean(axis=0)[[0,2]],[0,43]),n
 assert np.allclose(box('Nut'),[[-23,-10,33],[23,10,69]])
 print('Y_Drive 49 solids, shaft 300 mm, axis X0 Z43, coupling 11+11, gap 3 mm')
-assert np.isclose(A['YD_FrontCap'].distance_to(A['YD_Tr8']),1)
+assert np.isclose(A['YD_FrontCap'].distance_to(A['YD_Tr8']),3)
 assert np.isclose(A['YD_Front'].distance_to(A['YD_Tr8']),(13-8)/2)
-print('Front cover internal relief verified. Axial end clearance 1 mm')
+print('Front cover internal relief verified. Axial end clearance 3 mm')
 checks=0
 with (D/'Y_Drill.csv').open(encoding='utf-8-sig') as file:
     for name,plane,u,v,d,side,cb,depth in list(csv.reader(file,delimiter=';'))[1:]:
