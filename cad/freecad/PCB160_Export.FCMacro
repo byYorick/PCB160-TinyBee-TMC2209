@@ -1,0 +1,48 @@
+"""Optional manual export for PCB160. Does not change the active document."""
+from pathlib import Path
+from datetime import datetime
+import csv
+import FreeCAD as App
+import Part, MeshPart
+
+def export_pcb160(doc,folder):
+    if not doc or not doc.getObject('Params'):
+        raise ValueError('Откройте редактируемую сборку PCB160_R01.FCStd.')
+    doc.recompute()
+    parts={o.StepID:o for o in doc.Objects if hasattr(o,'StepID')}
+    if len(parts)!=636 or any(not o.isValid() for o in doc.Objects):
+        raise ValueError('Проверьте состав сборки и ошибки перестроения в дереве.')
+    if any(len(o.Shape.Solids)!=1 or not o.Shape.isValid() for o in parts.values()):
+        raise ValueError('В модели есть повреждённые или разделившиеся детали.')
+    dest=Path(folder)/datetime.now().strftime('PCB160_%Y%m%d_%H%M%S_%f')
+    dest.mkdir()
+    for name in ['01_Base','02_Left','03_Right']:
+        shape=parts[name].Shape.copy()
+        bb=shape.optimalBoundingBox(False)
+        shape.translate(App.Vector(-bb.XMin,-bb.YMin,-bb.ZMin))
+        mesh=MeshPart.meshFromShape(Shape=shape,LinearDeflection=.025,AngularDeflection=.12,Relative=False)
+        if not mesh.isSolid() or mesh.countComponents()!=1:
+            raise ValueError('Проверьте замкнутость сетки '+name)
+        mesh.write(str(dest/(name+'.stl')))
+    # Part.export includes precisely the 636 final features, regardless of visibility.
+    Part.export(list(parts.values()),str(dest/'PCB160.step'))
+    t=doc.Params
+    with (dest/'Params.csv').open('w',encoding='utf-8-sig',newline='') as f:
+        writer=csv.writer(f,delimiter=';')
+        writer.writerow(['Параметр','мм','Имя'])
+        for i in range(2,100):
+            key=t.getContents('C'+str(i)).lstrip(chr(39))
+            if not key:break
+            writer.writerow([t.getContents('A'+str(i)).lstrip(chr(39)),str(round(getattr(t,key).Value,6)).replace('.',','),key])
+    return dest
+
+if App.GuiUp:
+    try:
+        from PySide2 import QtWidgets
+    except ImportError:
+        from PySide6 import QtWidgets
+    import FreeCADGui as Gui
+    folder=QtWidgets.QFileDialog.getExistingDirectory(Gui.getMainWindow(),'Куда сохранить новый комплект PCB160?')
+    if folder:
+        result=export_pcb160(App.ActiveDocument,folder)
+        QtWidgets.QMessageBox.information(Gui.getMainWindow(),'PCB160','Файлы сохранены в '+str(result)+'\nПроверьте зазоры и ориентацию деталей перед печатью.')

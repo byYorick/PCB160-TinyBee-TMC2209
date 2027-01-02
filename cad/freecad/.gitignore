@@ -1,0 +1,4 @@
+*.FCStd[0-9]*
+*.FCBak
+*.FCStd.bak
+.FC*
