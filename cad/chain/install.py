@@ -24,19 +24,19 @@ App.ParamGet('User parameter:BaseApp/Preferences/Document').SetBool('SaveThumbna
 print("Opening model")
 d=App.openDocument(str(out/'native.FCStd'))
 data={o.RouteID:(o.Shape.copy(),o.Section,o.Tint) for o in d.Objects if hasattr(o,'RouteID')}
-assert len(data)==91
+assert len(data)==90
 App.closeDocument(d.Name)
 print("Opening model")
 d=App.openDocument(str(root.parent/'cyd/out/PCB160_With_CYD.FCStd'))
 print("Opened CYD")
 d.recompute()
 z2020.relocate(d)
-print("Rear plates updated")
+print("Single rear plate installed")
 groups={}
 source={o.StepID:o for o in d.Objects if hasattr(o,'StepID')}
 replaced=json.loads(gzip.decompress((out/'replaced.json.gz').read_bytes()))
-old_by_name={next((n for n in data if n.split('_')[0]==old.split('_')[0] and n.split('_')[-1]==old.split('_')[-1]),old):source[old] for old in replaced}
-assert len(old_by_name)==39 and old_by_name.keys()<=data.keys()
+old_by_name={next((n for n in data if n.split('_')[0]==old.split('_')[0] and n.split('_')[-1]==old.split('_')[-1]),old):source[old] for old in replaced if old!='A12'}
+assert len(old_by_name)==38 and old_by_name.keys()<=data.keys()
 for key,name,label in [('Z40','StandardZ','22  Ось Z · квадрат 20×20×200'),('Fixed','CableMount','18  Опора цепи X'),('Arm','HeadMount','19  Кронштейн A09'),('Carrier','DragChain','20  Гибкая цепь 15×30'),('Wires','WireRoute','21  Кабели головки')]:
     groups[key]=d.addObject('App::DocumentObjectGroup',name)
     groups[key].Label=label
@@ -101,7 +101,7 @@ for n,(s,g,c) in data.items():
         o.Base=blank
         o.Tool=tools
         tools.Visibility=blank.Visibility=False
-    elif n not in ('A01','A12'):o.Shape=s
+    elif n!='A01':o.Shape=s
     if g in ('Arm','Z40'):o.setExpression('Placement.Base.x',f'{s.Placement.Base.x:.9f} mm + Params.PosX')
     if n.startswith('motor_M'):
         p=s.optimalBoundingBox(False).Center
@@ -118,6 +118,9 @@ for n,(s,g,c) in data.items():
     o.ViewObject.ShapeColor=tuple(int(c[k:k+2],16)/255 for k in (1,3,5))
     o.ViewObject.DisplayMode='Shaded'
     o.Visibility=True
+    if n=='A01':
+        for child in o.OutListRecursive:
+            if child.TypeId.startswith('Part::'):child.Visibility=False
 d.recompute()
 camera(V(0,13,180),(-29,65),748)
 dest=out/'PCB160_Chain.FCStd'

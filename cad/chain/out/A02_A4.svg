@@ -36,15 +36,15 @@
 <circle cx="80" cy="207" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
 <path d="M76 207 L84 207" stroke="#087572" stroke-width="0.12"/>
 <text x="93" y="208.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">45</text>
-<circle cx="80" cy="181" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
-<path d="M76 181 L84 181" stroke="#087572" stroke-width="0.12"/>
-<text x="93" y="182.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">71</text>
+<circle cx="80" cy="156" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 156 L84 156" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="157.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">96</text>
 <circle cx="80" cy="129" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
 <path d="M76 129 L84 129" stroke="#087572" stroke-width="0.12"/>
 <text x="93" y="130.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">123</text>
-<circle cx="80" cy="107" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
-<path d="M76 107 L84 107" stroke="#087572" stroke-width="0.12"/>
-<text x="93" y="108.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">145</text>
+<circle cx="80" cy="92" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
+<path d="M76 92 L84 92" stroke="#087572" stroke-width="0.12"/>
+<text x="93" y="93.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">160</text>
 <circle cx="80" cy="77" r="1.65" fill="none" stroke="#183440" stroke-width=".18"/>
 <path d="M76 77 L84 77" stroke="#087572" stroke-width="0.12"/>
 <text x="93" y="78.1" font-family="DejaVu Sans" font-size="3.3" fill="#183440" font-weight="400">175</text>

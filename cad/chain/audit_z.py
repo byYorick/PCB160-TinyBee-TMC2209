@@ -13,7 +13,7 @@ parts={o.StepID:o.Shape for o in doc.Objects if hasattr(o,'StepID') and o.StepID
 parts.update({o.RouteID:o.Shape for o in doc.Objects if getattr(o,'RouteID',None) and
               (o.RouteID in ('03_Arm','Bush_M5') or o.RouteID in
                {x.RouteID for x in doc.StandardZ.Group} or hasattr(o,'StepID'))})
-assert len(parts)==141 and len(moving)==43,(len(parts),len(moving))
+assert len(parts)==140 and len(moving)==43,(len(parts),len(moving))
 fixed=parts.keys()-moving
 V=App.Vector
 bounds=lambda s:s.optimalBoundingBox(False)
@@ -21,6 +21,63 @@ log=[]
 def report(*line):
     log.append(' '.join(map(str,line)))
     print(log[-1])
+# Check the actual counterbore depths, not only centres in the drill file.
+assert 'A12' not in parts
+plate=parts['A01']
+assert len(plate.Solids)==1 and plate.isValid()
+bb=bounds(plate)
+assert all(abs(a-b)<.001 for a,b in zip((bb.XMin,bb.XMax,bb.YMin,bb.YMax,bb.ZMin,bb.ZMax),(-50,50,75,85,132,332)))
+with (root/'out/Rear_plates.csv').open(encoding='utf-8-sig') as f:
+    rows=list(csv.reader(f,delimiter=';'))[1:]
+def surfaces(s):
+    result=set()
+    for face in s.Faces:
+        a=face.Surface
+        if not isinstance(a,Part.Cylinder):continue
+        b=bounds(face)
+        result.add(tuple(round(v,3) for v in (a.Center.x+50,a.Center.z-132,a.Radius*2,b.YMin,b.YMax)))
+    return result
+expected=set()
+for r in rows:
+    x,h=map(float,r[2:4])
+    front=r[7]=='спереди'
+    depth=float(r[9] or 0)
+    if depth:
+        lo,hi=(75,75+depth) if front else (85-depth,85)
+        expected.add((x,h,float(r[8]),lo,hi))
+    expected.add((x,h,float(r[5]),75+depth if front else 75,85 if front else 85-depth))
+assert len(rows)==42 and len(expected)==82
+for s in (plate,Part.read(str(root/'out/A01.step'))):
+    assert len(s.Solids)==1 and surfaces(s)==expected,surfaces(s)^expected
+report('A01 single 100 x 200 x 10, 42 centres, 40 counterbores checked in FreeCAD and STEP, aluminium mass g',round(plate.Volume*.0027,1))
+
+# Assembly before the X rails are fitted. Fit X nut, rear screws for stops and
+# support, then X blocks on transport inserts, finally attach the bars from behind.
+trucks={o.StepID:o.Shape for o in doc.Objects if getattr(o,'StepID','').startswith('X_block_')}
+assert len(trucks)==4
+installed={'A01':plate}
+checked=0
+clearances=[]
+for prefix,head,side,fitted in [
+        ('travelnut_M',7,-1,['XN']),('stop_M',7,1,['A04_179','A04_265']),
+        ('support_M',7,1,['A07']),('X_M3x10_',5.5,-1,list(trucks)),
+        ('tie_M4x12_',7,1,['A02L','A02R'])]:
+    for k in fitted:installed[k]=parts[k] if k in parts else trucks[k]
+    for name,s in parts.items():
+        if not name.startswith(prefix):continue
+        b=bounds(s)
+        y=b.YMax-4 if side==1 else b.YMin+(3 if head==5.5 else 4)
+        # Entire head + 0.1 radial allowance swept outwards, including key.
+        path=Part.makeCylinder(head/2+.1,120,V(b.Center.x,y,b.Center.z),V(0,side,0))
+        for k,body in installed.items():
+            if bounds(body).intersect(bounds(path)):
+                assert path.common(body).Volume<.0001,(name,k)
+            if prefix.startswith('tie') and k in trucks:
+                clearances.append(path.distToShape(body)[0]+.1)
+        installed[name]=s
+        checked+=1
+assert checked==40 and min(clearances)>.99
+report('A01 assembly sequence, 40 screw head and driver paths, nearest M4 head to X truck mm',round(min(clearances),2))
 def check(pairs):
     checks=0
     bb={n:bounds(s) for n,s in parts.items()}

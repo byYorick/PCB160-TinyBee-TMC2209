@@ -1,5 +1,7 @@
-Z solids 141 moving 43
-Rigid sets, exact pairs 264
+A01 single 100 x 200 x 10, 42 centres, 40 counterbores checked in FreeCAD and STEP, aluminium mass g 512.2
+A01 assembly sequence, 40 screw head and driver paths, nearest M4 head to X truck mm 1.0
+Z solids 140 moving 43
+Rigid sets, exact pairs 262
 Z -24 exact pairs 14 minimum N01 to A04 mm 0.0
 Z -20 exact pairs 13 minimum N01 to A04 mm 4.0
 Z 0 exact pairs 13 minimum N01 to A04 mm 24.0

@@ -10,7 +10,7 @@ assert all(abs(float(p))<.0001 for p in (d.Params.PosX,d.Params.PosY,d.Params.Po
 objects={o.Name:o for o in d.Objects if hasattr(o,'StepID') or hasattr(o,'RouteID')}
 for group in [d.TinyBee,d.TouchPanel,d.Emergency]:
     objects.update({o.Name:o for o in group.Group})
-assert len(objects)==698
+assert len(objects)==697
 shapes=[o.Shape for o in objects.values()]
 assert all(s.isValid() and len(s.Solids)==1 for s in shapes)
 dest=Path(sys.argv[1]).resolve()

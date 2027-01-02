@@ -3,7 +3,7 @@ from pathlib import Path
 import csv
 from collections import Counter
 import ezdxf
-from plates import plates, FRONT, REAR, SHIFTS, taps
+from plates import plates, FRONT, REAR, SHIFTS, taps, BACK_Z, BACK_HEIGHT, OLD_DATUM
 root=Path(__file__).resolve().parent
 base=root.parent/'t2c/z40'
 out=root/'out'
@@ -32,17 +32,18 @@ for name,(w,h,t,z,y,holes) in plates.items():
     assert {(c.dxf.center.x,c.dxf.center.y,2*c.dxf.radius) for c in data.modelspace().query('CIRCLE')}==set(holes)
 write('Drill.csv',centres)
 change={
-'A01':['Плита кареток X','1','Al 100×100×10','Новая разметка ряда на 81 мм от низа. См. A01.dxf'],
-'A12':['Верхняя плита кареток X','1','Al 100×100×10','Новая разметка ряда на 31 мм от низа. См. A12.dxf'],
+'A01':['Цельная плита кареток X','1','Al 100×200×10','42 центра. Чертёж A01.dxf и таблица Rear_plates.csv'],
 'A02':['Квадрат алюминиевый сплошной','2','20×20×200','15 резьб на деталь. Торцы М5, спереди 7 М3, сзади 6 М4. См. A02.csv'],
 'A09':['Фланец мотора','1','Al 80×50×8','7 сквозных отверстий, применить новый DXF'],
-'F02':['Винт ISO 4762 M4×12','12','A01 и A12 к A02','Резьба М4×0,7 глубиной 10, запас 3,5'],
+'F02':['Винт ISO 4762 M4×12','12','A01 к A02','Резьба М4×0,7 глубиной 10, запас 3,5'],
 'F03':['Винт ISO 4762 M3×10','14','MGN12 к A02','Резьба М3×0,5 глубиной 10, запас 3,5'],
 'F06':['Винт ISO 4762 M3×12','4','Мотор под A09','Заход в мотор 4, проверить паспорт'],
 'F10':['Винт ISO 4762 M5×20','1','A09 слева','С шайбой 1 мм, заход 11. Без цепи взять два таких винта']}
 bom=read('BOM.csv')
 assert set(change)<={r[0] for r in bom}
-rows=[[r[0]]+change.get(r[0],r[1:]) for r in bom]
+rows=[[r[0]]+change.get(r[0],r[1:]) for r in bom if r[0]!='A12']
+for r in rows:
+    r[3]=r[3].replace('A01 и A12','A01').replace('A12 к','A01 к')
 rows.extend([
 ['A10','Нижняя стяжка','1','Al 80×20×6','Два сквозных Ø5,5'],
 ['F10R','Винт ISO 4762 M5×30','1','A09 справа через 03_Arm','С шайбой и втулкой, заход 11'],
@@ -100,34 +101,70 @@ label(126,270,'100 мм',4,True,teal)
 svg.append('</svg>')
 (out/'Z40_A4.svg').write_text('\n'.join(svg)+'\n')
 
-# Remap both the through circle and its rear counterbore on each plate.
+# Rebase the two legacy 100x100 patterns to one 100x200 datum. Always view
+# from the front, including the rear counterbores. Their side is a DXF layer.
 rows=read('out/plate_holes.csv')
 rear=[rows[0]]
-for name,z0 in [('A01',130),('A12',232)]:
-    doc=ezdxf.readfile(base/'out/DXF'/(name+'.dxf'))
-    count=0
-    for bit in doc.modelspace().query('CIRCLE'):
-        p=bit.dxf.center
-        if p.x in (18,82) and p.y+z0 in SHIFTS:
-            bit.dxf.center=(p.x,SHIFTS[p.y+z0]-z0)
-            count+=1
-    assert count==4
-    dest=out/'DXF'/(name+'.dxf')
-    doc.saveas(dest)
-    doc=ezdxf.readfile(dest)
-    assert doc.units==4 and not doc.audit().has_errors
-    circles={(c.dxf.center.x,c.dxf.center.y,round(c.dxf.radius*2,3)) for c in doc.modelspace().query('CIRCLE')}
-    for r in rows:
-        if r[0]!=name:continue
-        x,h=map(float,r[2:4])
-        if r[4]=='tie M4':
-            h=SHIFTS.get(h+z0,h+z0)-z0
-            r[3]=str(h)
-            assert h+z0-140 in REAR
-        assert (x,h,float(r[5])) in circles
-        if r[8]:assert (x,h,float(r[8])) in circles
-        rear.append(r)
-write('Rear_plates.csv',rear)
+for r in rows[1:]:
+    if r[0] not in OLD_DATUM:continue
+    z=float(r[3])+OLD_DATUM[r[0]]
+    if r[4]=='tie M4':
+        z=SHIFTS.get(z,z)
+        assert z-140 in REAR
+    r[0]='A01'
+    r[3]=f'{z-BACK_Z:g}'
+    rear.append(r)
+holes=sorted(rear[1:],key=lambda r:(float(r[3]),float(r[2])))
+assert len(holes)==len({(r[2],r[3]) for r in holes})==42
+write('Rear_plates.csv',[rear[0]]+holes)
+doc=ezdxf.new('R2010',units=ezdxf.units.MM)
+for layer,col in [('OUTLINE',7),('TAP_NOMINAL',5),('THROUGH',3),('BORE_MINUS',1),('BORE_PLUS',30)]:
+    doc.layers.add(layer,color=col)
+m=doc.modelspace()
+m.add_lwpolyline([(0,0),(100,0),(100,BACK_HEIGHT),(0,BACK_HEIGHT)],close=True,dxfattribs={'layer':'OUTLINE'})
+svg=svg[:2]
+label(14,17,'PCB160    /    Z40    •    A01     /     1 шт.',3.7,True,teal)
+label(14,29,'Плита кареток X   ·   100 × 200 × 10',6.5,True)
+label(14,38,'Вид спереди, со стороны квадратов. Все размеры в мм. Нижняя кромка — база.',3.4)
+ox,oy=15,250
+svg.append(f'<rect x="{ox}" y="{oy-BACK_HEIGHT}" width="100" height="{BACK_HEIGHT}" fill="none" stroke="{ink}" stroke-width=".25"/>')
+orange='#ac501a'
+for r in holes:
+    x,y=map(float,r[2:4])
+    d=float(r[5])
+    tap='tap' in r[4]
+    m.add_circle((x,y),d/2,dxfattribs={'layer':'TAP_NOMINAL' if tap else 'THROUGH'})
+    cx,cy=ox+x,oy-y
+    if r[8]:
+        cb=float(r[8])
+        front=r[7]=='спереди'
+        m.add_circle((x,y),cb/2,dxfattribs={'layer':'BORE_MINUS' if front else 'BORE_PLUS'})
+        color=teal if front else orange
+        dash='' if front else 'stroke-dasharray="1 .55"'
+        svg.append(f'<circle cx="{cx}" cy="{cy}" r="{cb/2}" fill="none" stroke="{color}" stroke-width=".28" {dash}/>')
+    # On the print template mark the sensor tap drill instead of the thread OD.
+    svg.append(f'<circle cx="{cx}" cy="{cy}" r="{2.25 if tap else d/2}" fill="none" stroke="{ink}" stroke-width=".19"/>')
+    line(cx-2.8,cy,cx+2.8,cy,.12)
+    line(cx,cy-2.8,cx,cy+2.8,.12)
+    if tap:label(cx+4,cy+1,'M5',2.7,True)
+dest=out/'DXF/A01.dxf'
+doc.saveas(dest)
+doc=ezdxf.readfile(dest)
+assert doc.units==4 and not doc.audit().has_errors
+assert len(doc.modelspace().query('CIRCLE'))==82
+label(ox,257,'0,0     /     низ',3.3,True,teal)
+for y,title,col,lines in [
+    (56,'Спереди   /   сплошная',teal,['16 × Ø3,4   •   каретки X','Цековка Ø6 × 3,2','4 × Ø4,5   •   гайка X','Цековка Ø8 × 4,5']),
+    (107,'Сзади   /   пунктир',orange,['12 × Ø4,5   •   квадраты','4 × Ø4,5   •   упоры','Цековка Ø8 × 4,5','4 × Ø4,5   •   опора винта','Цековка Ø7,8 × 4,5']),
+    (165,'Датчики   /   2 шт.',ink,['М5 × 0,5 насквозь','Сверло Ø4,5 под метчик','В DXF резьба номинальная.']),
+    (206,'Контроль',ink,['42 центра, 40 цековок.','Печатать без подгонки.','Сверить координаты CSV.','При перевороте перенести','базу и сторону цековок.'])]:
+    label(124,y,title,3.8,True,col)
+    for i,desc in enumerate(lines):label(124,y+9+i*7,desc,3.3)
+line(ox,273,ox+100,273,.28)
+for x in (ox,ox+100):line(x,270,x,276,.24)
+label(124,274,'100 мм    /    A4    /    1:1',3.7,True,teal)
+svg.append('</svg>')
+(out/'A01_A4.svg').write_text('\n'.join(svg)+'\n')
 bar=[['Грань','X от края','От низа или центр торца','Резьба','Сверло Ø для нарезного метчика','Глубина резьбы по CAD']]
 for (x,y,z),axis,d,h in taps(0):
     face={1:'Спереди',-1:'Сзади'}.get(axis[1],'Низ' if axis[2]==1 else 'Верх')
@@ -170,4 +207,4 @@ for x in (17,117):line(x,273,x,279,.25)
 label(123,277,'100 мм    /    A4    /    1:1',3.5,True)
 svg.append('</svg>')
 (out/'A02_A4.svg').write_text('\n'.join(svg)+'\n')
-print('A01/A12 plate coordinates, A02 bar DXFs and 15 taps OK')
+print('Single A01, 42 centres, A02 bar DXFs and 15 taps OK')

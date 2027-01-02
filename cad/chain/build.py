@@ -68,8 +68,8 @@ z2020.relocate(doc)
 context={o.StepID:o.Shape.copy() for o in doc.Objects if hasattr(o,'StepID')}
 for group in [doc.TinyBee,doc.TouchPanel,doc.Emergency]:
     for o in group.Group:context[o.Label]=o.Shape.copy()
-assert len(context)==646,len(context)
-before=set(context)
+assert len(context)==645 and 'A12' not in context,len(context)
+before=set(context)|{'A12'}  # suppress both previous plate meshes
 z2020.build(context,add,bolt,box,cyl,ring,cut,metal)
 replaced=before-set(context)
 assert len(replaced)==39
@@ -143,7 +143,7 @@ if '--check' not in sys.argv:
     export(parts)
     zparts={n:s for n,s in context.items() if n in {r['name'] for r in rows}}
     zparts.update({n:s for n,(s,c,g) in parts.items() if g=='Z40' or n in ('03_Arm','Bush_M5')})
-    for name,subset in [('Z40_Solid',zparts)]+[(n,{n:parts[n][0]}) for n in [*z2020.plates,'A02L','A01','A12']]:
+    for name,subset in [('Z40_Solid',zparts)]+[(n,{n:parts[n][0]}) for n in [*z2020.plates,'A02L','A01']]:
         dest=O/(name+'.step')
         Part.makeCompound(list(subset.values())).exportStep(str(dest))
         dest.write_bytes(b'\n'.join(l.rstrip() for l in dest.read_bytes().splitlines())+b'\n')

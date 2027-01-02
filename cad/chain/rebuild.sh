@@ -9,5 +9,6 @@ python="${FC_PYTHON:-/usr/bin/python3}"
 "$python" -u build.py
 "$python" -u install.py 2>"$work/qt.log" || { tail -30 "$work/qt.log"; exit 1; }
 "$python" -u verify.py
-"$python" -u audit_z.py
 "${DRAWING_PYTHON:-python3}" workshop.py
+"$python" -u audit_z.py
+"$python" -u plate.py 2>"$work/plate.log" || { tail -30 "$work/plate.log"; exit 1; }

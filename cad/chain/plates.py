@@ -11,10 +11,15 @@ for z in [192,262]:
 
 # A02 solid bar. Front / rear are measured from the SAME lower end.
 FRONT=tuple(range(15,166,25))
-REAR=(20,45,71,123,145,175)
-SHIFTS={140:211,255:263}
+REAR=(20,45,96,123,160,175)
+SHIFTS={140:236,255:263,285:300}
 def taps(x):
     for h in FRONT:yield (x,55,h+140),(0,1,0),3,10
     for h in REAR:yield (x,75,h+140),(0,-1,0),4,10
     yield (x,65,140),(0,0,1),5,11
     yield (x,65,340),(0,0,-1),5,16
+
+# A01 stock in machine coordinates. Datum is the lower left corner, seen from -Y.
+BACK_Z=132
+BACK_HEIGHT=200
+OLD_DATUM={'A01':130, 'A12':232}

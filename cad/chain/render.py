@@ -46,7 +46,20 @@ q=int(os.getenv("XPOSE","0"))
 def data(name):
     folder=D if name.startswith('route') or name in ('motion','replaced','z40') else D.parent.parent/'cyd/out'
     with gzip.open(folder/(name+'.json.gz')) as f:return json.load(f)
-if mode=='z40':
+if mode=='plate':
+    # Identical orientations. Left: raw A01, right: the two square bars with guides.
+    for n,c,v,f in data('z40'):
+        if n=='A01':
+            mesh(n+' bare','#a9b5c2',[(x-73,y-29,z) for x,y,z in v],f)
+            c='#a9b5c2'
+        elif n.startswith('A02'):c='#087572'
+        elif n.startswith('MGN12_'):c='#c9d0d6'
+        elif n.startswith(('tie_M4','rail_M3')):c='#c67c52'
+        elif n=='A10':c='#087572'
+        elif n.startswith('Lower_'):c='#53636e'
+        else:continue
+        mesh(n,c,[(x+73,y+29,z) for x,y,z in v],f)
+elif mode=='z40':
     import csv
     moving={r['name'] for r in csv.DictReader((D.parent.parent/'t2c/z40/out/parts.csv').open(encoding='utf-8-sig'),delimiter=';') if int(r['moving'])}
     original={n:c for n,c,v,f in data('machine')}
@@ -143,6 +156,7 @@ else:
         text(t,x,-16.2,w0+.05,3.6)
 
 if mode=='installed':eye,at,width,w,h=(-770,-1350,910),(0,14,185),786,1500,1300
+elif mode=='plate':eye,at,width,w,h=(405,-930,485),(0,69,235),347,1500,1140
 elif mode=='z40':eye,at,width,w,h=(455,-940,538),(0,58,254),562,1600,1160
 elif mode=='top':eye,at,width,w,h=(-420,-800,820),(-3,75,325),576,1500,1020
 else:eye,at,width,w,h=(405,1020,678),(-8,110,324),569,1500,1000

@@ -71,29 +71,38 @@ def solid_z():
     holes=read('A02.csv')
     assert len(holes)==15
     groups={'front':('M3',2.5,[15,40,65,90,115,140,165]),
-            'rear':('M4',3.3,[20,45,71,123,145,175])}
+            'rear':('M4',3.3,[20,45,96,123,160,175])}
     for side,(tap,diam,expected) in groups.items():
         doc=ezdxf.readfile(target/'DXF'/f'A02_{side}.dxf')
         assert sorted((c.dxf.center.y,c.dxf.center.x,c.dxf.radius*2) for c in doc.modelspace().query('CIRCLE'))==[(h,10,diam) for h in expected]
         assert [int(r[2]) for r in holes if r[3]==tap]==expected
     rear=read('Rear_plates.csv')
-    for plate,z in [('A01',130),('A12',232)]:
-        path=target/'DXF'/(plate+'.dxf')
-        cb={(c.dxf.center.x,c.dxf.center.y,2*c.dxf.radius) for c in ezdxf.readfile(path).modelspace().query('CIRCLE') if c.dxf.layer=='BORE_PLUS'}
-        for row in rear:
-            if row[0]==plate and row[4]=='tie M4':
-                x,h=map(float,row[2:4])
-                assert (x,h,8) in cb and h+z-140 in groups['rear'][2]
+    assert len(rear)==42 and all(r[0]=='A01' for r in rear)
+    assert not (target/'A12.step').exists() and not (target/'DXF/A12.dxf').exists()
+    model=ezdxf.readfile(target/'DXF/A01.dxf').modelspace()
+    assert list(model.query('LWPOLYLINE')[0].get_points('xy'))==[(0,0),(100,0),(100,200),(0,200)]
+    circles={(c.dxf.center.x,c.dxf.center.y,round(2*c.dxf.radius,3),c.dxf.layer) for c in model.query('CIRCLE')}
+    expected=set()
+    for r in rear:
+        x,h=map(float,r[2:4])
+        expected.add((x,h,float(r[5]),'TAP_NOMINAL' if 'tap' in r[4] else 'THROUGH'))
+        if r[8]:
+            expected.add((x,h,float(r[8]),'BORE_PLUS' if r[7]=='сзади' else 'BORE_MINUS'))
+    assert len(circles)==82 and expected==circles
+    assert {(float(r[2]),float(r[3])) for r in rear if r[4]=='tie M4'}=={
+        (x,h+8) for h in groups['rear'][2] for x in (18,82)}
     items=read('BOM_Z40.csv')
     assert len({r[0] for r in items})==len(items)
+    assert next(r[2:4] for r in items if r[0]=='A01')==['1','Al 100×200×10']
+    assert all('A12' not in str(r) for r in items)
     assert next(r[2:4] for r in items if r[0]=='A02')==['2','20×20×200']
     assert sum(int(r[2]) for r in read('Screws_XYZ_chain.csv'))==299
     drawings=list((target/'DXF').glob('*.dxf'))
-    assert len(drawings)==8
+    assert len(drawings)==7
     for path in drawings:
         doc=ezdxf.readfile(path)
         assert doc.units==ezdxf.units.MM and not doc.audit().has_errors
-    print('Solid Z40: 15 taps per bar, 8 DXFs, plate datums and purchase lists OK')
+    print('Solid Z40: 15 taps per bar, 7 DXFs, single A01 datums and purchase lists OK')
 
 def print_files():
     parts = ['01_Base','02_Left','Right_X']

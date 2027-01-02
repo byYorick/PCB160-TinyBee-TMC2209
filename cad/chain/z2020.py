@@ -1,5 +1,5 @@
 """Solid 20x20x200 verticals, two flat end plates. Machine coordinates in mm."""
-from plates import plates, taps, SHIFTS
+from plates import plates, taps, SHIFTS, BACK_Z, BACK_HEIGHT
 import FreeCAD as App, Part
 V=App.Vector
 def bar(x):
@@ -8,6 +8,23 @@ def bar(x):
     return blank.cut(cuts).removeSplitter()
 
 def relocate(doc):
+    """Reuse the two drilling patterns on one rectangular stock, including sensor links."""
+    old={o.StepID:o for o in doc.Objects if getattr(o,'StepID','') in ('A01','A12')}
+    lower,upper=old['A01'],old['A12']
+    stock=lower.Base.Base
+    stock.setExpression('Placement.Base.z',None)
+    stock.setExpression('Height',None)
+    stock.Placement=App.Placement(V(-50,75,BACK_Z),App.Rotation())
+    stock.Height=BACK_HEIGHT
+    stock.Label='A01 · 100 × 200 × 10'
+    for kept,extra,count in ((lower.Base.Tool,upper.Base.Tool,42),(lower.Tool,upper.Tool,40)):
+        kept.Links=list(kept.Links)+list(extra.Links)
+        assert len(kept.Links)==count
+    # Delete only the redundant top stock and aggregate features. Its cylinders
+    # are now referenced by the two retained compounds on the same datum.
+    obsolete=[upper,upper.Tool,upper.Base,upper.Base.Tool,upper.Base.Base]
+    for obj in obsolete:doc.removeObject(obj.Name)
+    doc.recompute()
     changed=0
     for o in doc.Objects:
         if getattr(o,'StepID','') not in ('A01','A12'):continue
@@ -17,9 +34,11 @@ def relocate(doc):
             if abs(p.x)==32 and p.z in SHIFTS:
                 bit.Placement=App.Placement(V(p.x,p.y,SHIFTS[p.z]),bit.Placement.Rotation)
                 changed+=1
-    assert changed==8,changed
-    print("Moved bore tools")
+    assert changed==4*len(SHIFTS),changed
     doc.recompute()
+    assert len(lower.Shape.Solids)==1 and lower.Shape.isValid()
+    bb=lower.Shape.optimalBoundingBox(False)
+    assert abs(bb.ZMin-BACK_Z)<1e-5 and abs(bb.ZLength-BACK_HEIGHT)<1e-5
 
 def flipped(s,centre,angle):
     s.rotate(V(*centre),V(1,0,0),angle)
@@ -27,7 +46,7 @@ def flipped(s,centre,angle):
 
 def build(context,add,bolt,box,cyl,ring,cut,metal):
     # Replacements follow the original StepIDs in the native FreeCAD tree.
-    for n in ('A01','A12','MGN12_L','MGN12_R'):
+    for n in ('A01','MGN12_L','MGN12_R'):
         plate=context.pop(n)
         if n.startswith('MGN'):plate.translate(V(0,0,8))
         add(n,plate,'#c9d0d6' if n.startswith('A') else '#bccad2','Z40')
