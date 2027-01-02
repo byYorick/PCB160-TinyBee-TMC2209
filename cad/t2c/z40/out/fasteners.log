@@ -1,6 +1,4 @@
-Joint list: 355 screws including 106 on Z and XN, excluding electrical accessories
-X_PlateBolt_ 28 head recess mm 0.2
-Y_TopBolt_ 24 head recess mm 0.2
+Joint list: 289 screws including 106 on Z and XN, excluding electrical accessories
 Y_PadBolt_ 20 head recess mm 0.6
 X_ExtBolt_ 4 head recess mm 1.85
 X_HousingBolt_ 8 head recess mm 0.2
@@ -20,20 +18,20 @@ YD_Anchor_ 4 head recess mm 3.0
 M4_pad 4 head recess mm 0.5
 travelnut_ 4 head recess mm 0.5
 X_M3x 16 head recess mm 0.2
-bar_M 16 head recess mm 3.2
 rail_M 14 head recess mm 1.5
 truck_M 16 head recess mm 0.2
 motor_M 4 head recess mm 0.2
 nut_M 4 head recess mm 0.4
 stop_M 4 head recess mm 0.5
 support_M 4 head recess mm 0.5
-bridge_M 4 head recess mm 0.5
+bridge_M 2 head recess mm 0.5
 mount_M 4 head recess mm 3.0
 cap_M 4 head recess mm 5.0
-tie_M 8 head recess mm 0.5
+tie_M 12 head recess mm 0.5
 A06 minimum clearance at bevel, mm 1.182
+Y profiles sit under the rails; Y_Top strips removed.
 X_guide_212 14 screw axes, both margins 20.00 mm
 X_guide_282 14 screw axes, both margins 20.00 mm
 Rail_0 12 screw axes, both margins 20.00 mm
 Rail_1 12 screw axes, both margins 20.00 mm
-52 x M3 and 58 x M5 T-nuts.
+58 x M5 T-nuts.

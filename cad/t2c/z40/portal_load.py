@@ -14,7 +14,7 @@ def estimate():
         centre=np.average(t.sum(axis=1)/4,axis=0,weights=V)+[0,118,222]
         mass.append({'X_NEMA17':.35,'X_Pilot':0,'X_MotorShaft':0,'X_Coupler':.017}.get(n,abs(V.sum())*rho/1e6))
         centres.append(centre)
-    assert len(mass)==224
+    assert len(mass)==166
     return sum(mass),np.average(centres,axis=0,weights=mass)
 if __name__=='__main__':
     m,c=estimate()

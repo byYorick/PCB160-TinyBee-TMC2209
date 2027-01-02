@@ -13,7 +13,7 @@ holes=list(csv.reader((O/'holes.csv').open(encoding='utf-8-sig'),delimiter=';'))
 # tabulated plate origins are the lower left of the unrounded blank, in the indicated plane.
 maps=[('A01','y',-50,130,100,100,0),('A03','y',-50,172,100,100,0),('A09','z',-40,34,80,50,0),
       ('A12','y',-50,232,100,100,0),('XN','y',-15,235,30,24,1.5),
-      ('A02L','y',-47,126,30,214,0),('A02R','y',17,126,30,214,0),('A08','z',-15,45,30,30,0)]
+      ('A02L','y',-52,126,40,214,0),('A02R','y',12,126,40,214,0),('A08','z',-15,45,30,30,0)]
 navy='#163941';teal='#08766f';orange='#ca571a';blue='#30679e'
 def sheet(name,axis,u0,v0,W,D,R):
     doc=ezdxf.new('R2010');doc.units=4;m=doc.modelspace()
@@ -55,7 +55,7 @@ def dim(x1,x2,y,z,lab):
 box(-50,130,50,230,'#c7d6db',r=0)
 box(-50,232,50,332,'#c7d6db',r=0)
 for s in (-32,32):
-    box(s-15,126,s+15,340,'#99adb9')
+    box(s-20,126,s+20,340,'#99adb9')
     box(s-6,134.5,s+6,309.5,'#fbfcfc')
     for h in range(147,298,25):ax.add_patch(Circle((s,h),2.6,fc=navy))
     for h in (196,248):
@@ -85,7 +85,7 @@ ax=fig.add_axes([.51,.382,.469,.404]);ax.set_aspect('equal');ax.axis('off');ax.s
 box(-57,98,57,106,'#afc4ce')
 for s in (-32,32):
     box(s-22.7,85,s+22.7,98,blue)
-    box(s-15,55,s+15,75,'#97aebb')
+    box(s-20,55,s+20,75,'#97aebb')
     box(s-6,47,s+6,55,'white')
     box(s-13.5,42,s+13.5,47,blue)
 box(-50,75,50,85,'#d7e4ea')
@@ -148,7 +148,7 @@ tag(185,171,'A09','Фланец мотора','80 × 50 × 8','R')
 txt(129,213,'Вид спереди',teal,11)
 txt(129,135,'Вид сверху',teal,11)
 txt(0,340,'Задние пластины · вид спереди',teal,11,weight='bold')
-fig.text(.045,.054,'Размеры в мм. Пунктиром показаны оси цельных проставок A02. Синим отмечены резьбовые отверстия.',fontsize=11,color=navy)
+fig.text(.045,.054,'Размеры в мм. Пунктиром показаны оси профилей A02 40×20. Синим отмечены резьбовые отверстия.',fontsize=11,color=navy)
 fig.text(.045,.025,'Цековки со стороны меньшей координаты выделены бирюзовым, с обратной стороны — оранжевым. Глубины в plate_holes.csv.',fontsize=10,color='#547179')
 fig.savefig(O/'stock.png',dpi=155);fig.savefig(O/'stock.svg')
 # Nominal layout in the same orientation as the DXFs. Never use tap diameters as drill sizes.

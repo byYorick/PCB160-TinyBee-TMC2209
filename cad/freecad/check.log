@@ -1,9 +1,9 @@
-FreeCAD 1.0.0 | FCStd reopen OK | 636 valid solids | 14 groups
-Nominal static assembly: 1237 bounding box candidates, no solid overlap above 0.0001 mm3
-355 screw heads: direct bearing contact verified at all nominal seats
-Macro round trip: STEP 636 solids, 3 connected closed STL meshes, Params.csv OK
-636 volumes and centroids OK | 62 native parts, symmetric difference vs STEP < 0.0001 mm3 each direction
-355 screw names match Screw_positions.csv | tool to FR4 13.4 mm
+FreeCAD 1.1.4 | FCStd reopen OK | 514 valid solids | 14 groups
+Nominal static assembly: 1001 bounding box candidates, no solid overlap above 0.0001 mm3
+289 screw heads: direct bearing contact verified at all nominal seats
+Macro round trip: STEP 514 solids, 3 connected closed STL meshes, Params.csv OK
+514 volumes and centroids OK | 58 native parts, symmetric difference vs STEP < 0.0001 mm3 each direction
+289 screw names match Screw_positions.csv | tool to FR4 13.4 mm
 Field 120 x 100 | XYZ +40 -35 -10 | stock, pins, Z sensors, tool extension and gap OK
 288 x 288 | beams 396 | X screw 408 | ties 438 | 2040 correction | plates, spindle and NEMA pitch OK
-Restored all inputs | 636 valid solids, volumes and centroids back at nominal values
+Restored all inputs | 514 valid solids, volumes and centroids back at nominal values

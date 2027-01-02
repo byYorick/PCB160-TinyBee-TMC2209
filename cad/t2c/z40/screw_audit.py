@@ -5,15 +5,15 @@ import numpy as np
 from axis import b,O,cyl
 # Fasteners.csv order, with independent mappings for diameters and directions.
 patterns=[
-('X_PlateBolt_',3,'+y'),('Y_TopBolt_',3,'-z'),('Y_PadBolt_',5,'+z'),('X_ExtBolt_',5,'-y'),
+('Y_PadBolt_',5,'+z'),('X_ExtBolt_',5,'-y'),
 ('X_CoverBolt_',3,'*x'),('X_HousingBolt_',3,'-y'),('X_MotorBolt_',3,'+x'),('X_ElbowBolt_',4,'-y'),
 ('X_M3_',3,'+y'),('X_LowM5_',5,'-y'),('X_EndM5_',5,'-y'),('X_FootM5_',5,'+z'),
 ('X_bolt_',6,'-z'),('Y_M3_',3,'-z'),('Rail_bolt_',5,'+z'),('M3_carriages',3,'-z'),
 ('YD_NutBolt_',4,'-z'),('M4_pad',4,'-z'),('YD_CapBolt_',3,'*y'),('YD_MotorBolt_',3,'+y'),
 ('YD_LinkBolt_',5,'-y'),('YD_Anchor_',5,'-z'),('Bolt_M6x90_',6,'*x'),
-('X_M3x',3,'+y'),('bar_M',3,'+y'),('rail_M',3,'+y'),('truck_M',3,'+y'),('lid_M',3,'-z'),
-('motor_M',3,'+z'),('nut_M',4,'+y'),('stop_M',4,'-y'),('support_M',4,'-y'),('bridge_M',4,'-z'),
-('mount_M',5,'+y'),('cap_M',5,'+y'),('tie_M',4,'-y'),('travelnut_',4,'+y')]
+('X_M3x',3,'+y'),('tie_M',4,'-y'),('rail_M',3,'+y'),('truck_M',3,'+y'),('lid_M',3,'-z'),
+('motor_M',3,'+z'),('nut_M',4,'+y'),('stop_M',4,'-y'),('support_M',4,'-y'),('bridge_M',5,'-z'),
+('mount_M',5,'+y'),('cap_M',5,'+y'),('travelnut_',4,'+y')]
 trim={'X_M3x':.2,'M3_carriages':.3,'truck_M':.2}
 def bounds(shape):
     bb=shape.bounding_box()
@@ -78,7 +78,7 @@ def scan():
                 extensions.append((pb,probe))
         assert count==int(row[2]),(prefix,count,row[2])
         print(prefix,count,dict(limits),flush=True)
-    assert len(results)==sum(int(r[2]) for r in spec)==355
+    assert len(results)==sum(int(r[2]) for r in spec)==289
     # Simultaneous extension: check for crossing and opposing screws.
     boxes=np.array([p[0] for p in extensions])
     for i,(pb,probe) in enumerate(extensions):
@@ -87,7 +87,7 @@ def scan():
             common=probe&extensions[j][1]
             if common is not None and sum(q.volume for q in common.solids())>1e-8:
                 raise ValueError(('two tips',results[i],results[j]))
-    print('All 355 directions verified. No crossing extra tips or moving obstacles.')
+    print('All 289 directions verified. No crossing extra tips or moving obstacles.')
     for part,shaft,ax in [('X_Tr8','X_MotorShaft',0),('YD_Tr8','YD_Shaft',1),('TR8x2','drive_shaft',2)]:
         room=bb[shaft][0,ax]-bb[part][1,ax]
         assert abs(room-3)<1e-4

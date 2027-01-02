@@ -171,52 +171,52 @@ def build():
     write_step(prof,OUT/'X_388.step');write_step(yprof,OUT/'Y_300.step')
     sl3,sl5=tnut(3),tnut(5)
     b3,b5,b6=screw(3,10),screw(5,20),screw(6,30)
-    b55=screw(5,55);low=button()
+    b55=screw(5,55);low=button();low18=button(18)
+    # Rails sit on the 40 mm face of the Y 2040. The former 8 mm Y_Top strips
+    # are gone, so the profiles move 8 mm toward the rails and the risers grow
+    # by 8 mm to keep the PETG seat. The 2040 slots are at ±10 mm from the rail
+    # centre, so the rail screws tap into the profile face. Rail, truck and
+    # table heights stay put.
+    ys=[-137.5+25*i for i in range(12)]
     for j,x in enumerate([-72,72]):
-        put(f'Profile_{j}',b.Pos(x,0,38)*yprof,'profile','Yfixed')
-        strip=rect(x,0,22,40,280,12)
-        top=rect(x,0,52,40,300,8)
-        for i in range(12):
-            y=-137.5+25*i
-            top-=cyl('z',x,y,52,3,10)
+        beam=b.Pos(x,0,46)*yprof
+        for y in ys:
+            beam-=cyl('z',x,y,52,3,8)
+        put(f'Profile_{j}',beam,'profile','Yfixed')
+        strip=rect(x,0,26,40,280,20)
+        for i,y in enumerate(ys):
             put(f'Y_M3_{j}_{i}',b.Pos(x,y,60.5)*b3,'dark','Yfixed')
         for u in [x-10,x+10]:
-            for y in range(-125,126,50):
-                top=top-cyl('z',u,y,52,3.4,10)-cyl('z',u,y,54.9,6.2,4.2)
-                put(f'Y_TopNut_{u}_{y}',b.Pos(u,y,48)*b.Rot(0,0,90)*sl3,'tnut','Yfixed')
-                put(f'Y_TopBolt_{u}_{y}',b.Pos(u,y,52.8)*b3,'dark','Yfixed')
             for y in range(-100,101,50):
-                strip=strip-cyl('z',u,y,22,5.5,14)-cyl('z',u,y,18.3,9.5,6.6)
-                put(f'Y_FootNut_{u}_{y}',b.Pos(u,y,28)*b.Rot(180,0,90)*sl5,'tnut','Yfixed')
-                put(f'Y_PadBolt_{u}_{y}',b.Pos(u,y,21.6)*b.Rot(180,0,0)*screw(5,12),'dark','Yfixed')
+                strip=strip-cyl('z',u,y,26,5.5,22)-cyl('z',u,y,18.3,9.5,6.6)
+                put(f'Y_FootNut_{u}_{y}',b.Pos(u,y,36)*b.Rot(180,0,90)*sl5,'tnut','Yfixed')
+                put(f'Y_PadBolt_{u}_{y}',b.Pos(u,y,21.6)*b.Rot(180,0,0)*screw(5,20),'dark','Yfixed')
         for y in [-122,-39,39,122]:
-            strip-=cyl('z',x,y,22,5,14)
+            strip-=cyl('z',x,y,26,5,22)
             put(f'Rail_bolt_{x}_{y}',b.Pos(x,y,-31.5)*b.Rot(180,0,0)*b55,'bolt','Yfixed')
         piece(f'Y_Riser_{j}',strip,'spacer','Yfixed')
-        piece(f'Y_Top_{j}',top,'alu','Yfixed')
     xs=[-162.5+i*25 for i in range(14)]
     rail=rect(0,94,0,350,8,12)
     rail=rail.cut(*[cyl('y',x,94,0,3.5,10).fuse(cyl('y',x,91.25,0,6,4.5)) for x in xs])
+    # Rails sit on the 40 mm face of the X 2040. The former 8 mm strips are gone,
+    # so the profiles move 8 mm toward the rails. The 2040 slots are at ±10 mm
+    # from the rail centre, so the rail screws tap into the profile face.
+    # The rear web and cheeks stay put to keep the X nut and screw drive clear.
     for h in (212,282):
-        put(f'X_2040_{h}',b.Pos(0,116,h)*prof)
+        beam=b.Pos(0,108,h)*prof
+        for x in xs:
+            beam-=cyl('y',x,102,h,3,8)
+        put(f'X_2040_{h}',beam)
         put(f'X_guide_{h}',b.Pos(0,0,h)*rail,'rail')
-        plate=rect(0,102,h,350,8,40)
         for i,x in enumerate(xs):
-            plate-=cyl('y',x,102,h,3,10)
             put(f'X_M3_{h}_{i}',b.Pos(x,93.5,h)*b.Rot(90,0,0)*b3,'dark')
-        for z in (h-10,h+10):
-            for x in range(-150,151,50):
-                plate=plate-cyl('y',x,102,z,3.4,10)-cyl('y',x,99.1,z,6.2,4.2)
-                put(f'X_PlateNut_{z}_{x}',b.Pos(x,106,z)*b.Rot(90,0,0)*sl3,'tnut')
-                put(f'X_PlateBolt_{z}_{x}',b.Pos(x,101.2,z)*b.Rot(90,0,0)*b3,'dark')
-        piece(f'X_Strip_{h}',plate,'alu')
     web=rect(0,130,247,280,8,110)
     tools=[]
     for h in (202,222,272,292):
         for x in [-125,-75,-25,25,75,125]:
             tools.append(cyl('y',x,130,h,5.5,10).fuse(cyl('y',x,132.7,h,10.5,4.6)))
-            put(f'X_WebNut_{h}_{x}',b.Pos(x,126,h)*b.Rot(-90,0,0)*sl5,'tnut')
-            put(f'X_LowM5_{h}_{x}',b.Pos(x,130.4,h)*b.Rot(-90,0,0)*low,'dark')
+            put(f'X_WebNut_{h}_{x}',b.Pos(x,118,h)*b.Rot(-90,0,0)*sl5,'tnut')
+            put(f'X_LowM5_{h}_{x}',b.Pos(x,130.4,h)*b.Rot(-90,0,0)*low18,'dark')
     piece('X_Web',web.cut(*tools),'web')
     cheeks={}
     for s in (-1,1):
@@ -231,10 +231,10 @@ def build():
         for h in (202,222,272,292):
             for x in ([172.5*s] if h==202 else [162*s,183*s]):
                 post-=cyl('y',x,132,h,5.5,14)
-                put(f'X_EndNut_{h}_{x}',b.Pos(x,126,h)*b.Rot(-90,0,0)*sl5,'tnut')
+                put(f'X_EndNut_{h}_{x}',b.Pos(x,118,h)*b.Rot(-90,0,0)*sl5,'tnut')
                 if s==1 and h in (222,272):continue
                 post-=cyl('y',x,135.7,h,9.5,6.6)
-                fast(f'X_EndM5_{h}_{x}',x,132.4,h,5,12,'-y')
+                fast(f'X_EndM5_{h}_{x}',x,132.4,h,5,20,'-y')
         piece(f'X_Foot_{s}',foot)
         cheeks[s]=post
     drive(cheeks)

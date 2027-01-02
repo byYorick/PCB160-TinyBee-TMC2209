@@ -1,5 +1,5 @@
-Straight 120 mm hex shaft, across corners plus 0.3 mm on diameter: 223 positions. Conflicts: []
-Swept Y moving solids at +/-90 versus new profile supports, no collisions; total bounding-box candidates 15039
+Straight 120 mm hex shaft, across corners plus 0.3 mm on diameter: 171 positions. Conflicts: []
+Swept Y moving solids at +/-90 versus new profile supports, no collisions; total bounding-box candidates 11583
 YD_Front minimum vertical clearance to table underside mm 8.0
 YD_Rear minimum vertical clearance to table underside mm 8.0
 YD_Flange minimum vertical clearance to table underside mm 3.0

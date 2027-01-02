@@ -22,11 +22,29 @@ for o in doc.Objects:
     view.DisplayMode='Shaded' if o.TypeId=='Part::Feature' or o.StepID.startswith(('Rod_M','Pins')) else 'Flat Lines'
     view.Visibility=True
 doc.recompute()
-assert sum(o.Visibility for o in doc.Objects if o.isDerivedFrom('Part::Feature'))==636
+assert sum(o.Visibility for o in doc.Objects if o.isDerivedFrom('Part::Feature'))==514
 view=Gui.activeDocument().activeView()
 view.setCameraOrientation(App.Rotation(App.Vector(0,0,1),20).multiply(App.Rotation(App.Vector(1,0,0),64)))
 view.fitAll()
 App.ParamGet('User parameter:BaseApp/Preferences/Document').SetBool('SaveThumbnail',False)
 doc.saveAs(str(Path(sys.argv[2]).resolve()))
 print('SAVED',flush=True)
+# FreeCAD 1.1 SIGSEGVs in View3DInventor teardown if the 3D view is still
+# alive at interpreter shutdown, especially with an offscreen Qt platform.
 App.closeDocument(doc.Name)
+window=Gui.getMainWindow()
+if window is not None:
+    window.close()
+QtWidgets=None
+for module in ('PySide6','PySide2','PySide'):
+    try:
+        QtWidgets=__import__(module+'.QtWidgets',fromlist=['QApplication'])
+        break
+    except ImportError:
+        pass
+if QtWidgets is not None:
+    app=QtWidgets.QApplication.instance()
+    if app is not None:
+        app.processEvents()
+        app.quit()
+        app.processEvents()

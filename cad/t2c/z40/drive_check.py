@@ -29,20 +29,27 @@ for n,diam in [('03_Right',14),('X_Flange',23),('XN',8.05)]:
 print('Shaft and bearings coaxial Y113 Z247. Coupling engagement 11+11, shaft gap 3. Through bore Ø14 and flange Ø23.')
 for k in (0,1):
     for profile,rail,strip,i,j,qty in [
-        (f'X_2040_{212+70*k}',f'X_guide_{212+70*k}',f'X_Strip_{212+70*k}',2,0,14),
-        (f'Profile_{k}',f'Rail_{k}',f'Y_Top_{k}',0,1,12)]:
+        (f'X_2040_{212+70*k}',f'X_guide_{212+70*k}',None,2,0,14),
+        (f'Profile_{k}',f'Rail_{k}',None,0,1,12)]:
         mid=center(profile)[i]
         assert np.allclose(extent(profile)[:,i],[mid-20,mid+20])
-        for n in (rail,strip):
+        names=(rail,) if strip is None else (rail,strip)
+        for n in names:
             assert abs(center(n)[i]-mid)<1e-5
             coords=set()
             for e in A[n].edges():
-                if e.geom_type==b.GeomType.CIRCLE and abs(e.radius-(1.5 if n==strip else 1.75))<1e-5:
+                radius=1.5 if n==strip else 1.75
+                if e.geom_type==b.GeomType.CIRCLE and abs(e.radius-radius)<1e-5:
                     u=list(e.arc_center)
                     assert abs(u[i]-mid)<1e-5
                     coords.add(round(u[j],5))
             assert len(coords)==qty and np.allclose(sorted(coords),np.arange(qty)*25-(qty-1)*12.5),(n,coords)
-        print(profile,rail,strip,qty,'coincident hole centres, 20/20 mm')
+        if strip is None:
+            if rail.startswith('X_'):
+                assert abs(extent(rail)[1,1]-extent(profile)[0,1])<1e-5
+            else:
+                assert abs(extent(rail)[0,2]-extent(profile)[1,2])<1e-5
+        print(profile,rail,strip or 'profile',qty,'coincident hole centres, 20/20 mm')
 parts=[o for n,o in A.items() if n.startswith(('X_Tr8','X_70','X_606','X_Housing','X_Cover','X_Lid','X_Coupler','X_Shim','X_Ext','X_Elbow','X_Flange','X_NEMA','X_Pilot','X_Motor','X_Lock','X_Spacer','X_Collar','X_Cheek_1','XN','travelnut_'))]
 for q in parts:q.parent=None
 write_step(b.Compound(children=parts,label='PCB160_X_Drive'),D/'X_Drive.step')
@@ -52,8 +59,8 @@ print('X_Drive.step',len(parts),'solids, readback OK')
 # Check the drilling table against circular edges in the assembled STEP,
 # including mirrored cheeks, blind end taps and counterbore entry faces.
 import csv
-variants={'Y_Riser':['Y_Riser_0','Y_Riser_1'],'Y_Top':['Y_Top_0','Y_Top_1'],
-          'Foot_40':['X_Foot_-1','X_Foot_1'],'X_Strip':['X_Strip_212','X_Strip_282']}
+variants={'Y_Riser':['Y_Riser_0','Y_Riser_1'],
+          'Foot_40':['X_Foot_-1','X_Foot_1']}
 cache={}
 matches=0
 with (D/'Drill.csv').open(encoding='utf-8-sig') as file:

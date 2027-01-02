@@ -1,8 +1,8 @@
 Right_X.stl closed, XYZ 68x280x295, local shaft Y253 Z277, radius 7 mm
 Shaft and bearings coaxial Y113 Z247. Coupling engagement 11+11, shaft gap 3. Through bore Ø14 and flange Ø23.
-X_2040_212 X_guide_212 X_Strip_212 14 coincident hole centres, 20/20 mm
-Profile_0 Rail_0 Y_Top_0 12 coincident hole centres, 20/20 mm
-X_2040_282 X_guide_282 X_Strip_282 14 coincident hole centres, 20/20 mm
-Profile_1 Rail_1 Y_Top_1 12 coincident hole centres, 20/20 mm
+X_2040_212 X_guide_212 profile 14 coincident hole centres, 20/20 mm
+Profile_0 Rail_0 profile 12 coincident hole centres, 20/20 mm
+X_2040_282 X_guide_282 profile 14 coincident hole centres, 20/20 mm
+Profile_1 Rail_1 profile 12 coincident hole centres, 20/20 mm
 X_Drive.step 51 solids, readback OK
-237 XY drilling positions checked against STEP
+133 XY drilling positions checked against STEP

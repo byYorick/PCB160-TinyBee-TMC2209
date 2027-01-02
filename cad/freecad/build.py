@@ -22,7 +22,7 @@ def reference():
     Import.insert(str(STEP),doc.Name)
     doc.recompute()
     data={o.Label:o.Shape.copy() for o in doc.Objects if o.TypeId=='Part::Feature'}
-    assert len(data)==636 and all(len(s.Solids)==1 for s in data.values())
+    assert len(data)==514 and all(len(s.Solids)==1 for s in data.values())
     App.closeDocument(doc.Name)
     return data
 
@@ -225,7 +225,7 @@ def drilling():
             holes.append((i,u,v,*(seat if dia.startswith('M') else (a,b)),diam,
                           (*seat,float(cb.replace(',','.'))) if cb else None))
         if key=='Y_Riser':p[1]='140 mm - Params.BaseDepth'; w[1]='Params.BaseDepth'
-        if key=='Y_Riser':w[2]='32 mm - Params.ProfileDepth'
+        if key=='Y_Riser':w[2]='40 mm - Params.ProfileDepth'
         if key=='X_Strip':w[1]='28 mm - Params.ProfileDepth'
         if key=='X_Web':p[0]='-Params.BaseWidth / 2';w[0]='Params.BaseWidth'
         model[n]=machine(n,box(p,w),holes)
@@ -240,6 +240,10 @@ def drilling():
             p[0]='-Params.PlateSize / 2'
             p[2]=f'{p[2]+50} mm - Params.PlateSize / 2'
             w[0]=w[2]='Params.PlateSize'
+        if n in ('A02L','A02R'):
+            stock=zbar(n,ref[n])
+            model[n]=machine(n,stock,holes)
+            continue
         if n=='A09':
             p[:2]=['-Params.BridgeWidth / 2','59 mm - Params.BridgeDepth / 2']
             w[:2]=['Params.BridgeWidth','Params.BridgeDepth']
@@ -383,29 +387,53 @@ def frame():
         post=cut(post,[cyl(2,[s*x,118,152],32,6.8,'М6') for x in (162,183)],'Крепление балки')
         model[n]=merge([shoe,post,top])
 
+def zbar(n,s):
+    # Same slot layout as axis.z2040, then the inner relief beside N01/A04/A07.
+    xc=-32 if n=='A02L' else 32
+    part=box([xc-20,55,126],[40,20,214])
+    slot=[(-3,1),(3,1),(3,-2.2),(5,-2.2),(5,-4),(2,-7.8),(-2,-7.8),(-5,-4),(-5,-2.2),(-3,-2.2)]
+    tools=[]
+    for sign in (-1,1):
+        tools.append(feature(poly(2,125,[(xc+sign*(20+v),65+u) for u,v in slot],216),'Боковой паз'))
+        for a in (-10,10):
+            tools.append(feature(poly(2,125,[(xc+a+u,65+sign*(10+v)) for u,v in slot],216),'Паз 6'))
+        tools.append(bore(2,xc+10*sign,65,125,341,4.2,'Сердцевина'))
+    part=cut(part,tools,'Пазы профиля')
+    part=cut(part,[box([-18.5 if n=='A02L' else 11.5,54,155],[7,22,164])],'Выборка к гайке')
+    return part
+
 def profile(i,s):
     # Local cross section from portal.extrusion. The rail datum is fixed.
     y_axis=i==1
     mid=s.BoundBox.Center
-    p=([f'{mid.x} mm - Params.ProfileFace / 2','-Params.RailLength / 2','48 mm - Params.ProfileDepth'] if y_axis
-       else ['-Params.BeamLength / 2','126 mm - Params.ProfileDepth',f'{mid.z} mm - Params.ProfileFace / 2'])
+    p=([f'{mid.x} mm - Params.ProfileFace / 2','-Params.RailLength / 2','56 mm - Params.ProfileDepth'] if y_axis
+       else ['-Params.BeamLength / 2','98 mm',f'{mid.z} mm - Params.ProfileFace / 2'])
     part=box(p,['Params.'+v for v in (['ProfileFace','RailLength','ProfileDepth'] if y_axis else ['BeamLength','ProfileDepth','ProfileFace'])])
     slot=[(-3,1),(3,1),(3,-2.2),(5,-2.2),(5,-4),(2,-7.8),(-2,-7.8),(-5,-4),(-5,-2.2),(-3,-2.2)]
     tools=[]
     for sign in (-1,1):
-        pts=[(mid.x+sign*(20+v),38+u) if y_axis else (116+u,mid.z+sign*(20+v)) for u,v in slot]
+        pts=[(mid.x+sign*(20+v),46+u) if y_axis else (108+u,mid.z+sign*(20+v)) for u,v in slot]
         tool=feature(poly(i,-210,pts,420),'Боковой паз')
         move(tool,0 if y_axis else 2,f'({sign}) * (Params.ProfileFace / 2 - 20 mm)')
         half='10 mm - Params.ProfileDepth / 2'
         tools.append(move(tool,2 if y_axis else 1,half))
-        drill=bore(i,mid.x+sign*10 if y_axis else 116,38 if y_axis else mid.z+sign*10,-210,210,4.2,'Сердцевина')
+        drill=bore(i,mid.x+sign*10 if y_axis else 108,46 if y_axis else mid.z+sign*10,-210,210,4.2,'Сердцевина')
         tools.append(move(drill,2 if y_axis else 1,half))
         for a in [-10,10]:
-            pts=[(mid.x+a+u,38+sign*(10+v)) if y_axis else (116+sign*(10+v),mid.z+a+u) for u,v in slot]
+            pts=[(mid.x+a+u,46+sign*(10+v)) if y_axis else (108+sign*(10+v),mid.z+a+u) for u,v in slot]
             tool=feature(poly(i,-210,pts,420),'Паз 6')
             if sign<0:move(tool,2 if y_axis else 1,'20 mm - Params.ProfileDepth')
             tools.append(tool)
-    return cut(part,tools,'Пазы профиля')
+    part=cut(part,tools,'Пазы профиля')
+    taps=[]
+    if y_axis:
+        for i in range(12):
+            taps.append(bore(2,mid.x,-137.5+i*25,48,56,3,'Резьба M3 рельса'))
+    else:
+        for i in range(14):
+            taps.append(bore(1,-162.5+i*25,mid.z,98,106,3,'Резьба M3 рельса'))
+    part=cut(part,taps,'Резьбы рельса')
+    return part
 
 def assemble():
     pal,scene=json.loads(gzip.decompress((OUT/'2040/scene.json.gz').read_bytes()))
@@ -453,12 +481,12 @@ def assemble():
                 group in (5,6) and not n.startswith(('X_Tr8','X_2040','X_Web','X_Low','X_guide','X_M3_','X_Plate','X_Strip'))):
             delta[0].append('Params.SideShift' if center.x>0 else '-Params.SideShift')
         if n.startswith('Y_FootNut'):delta[2].append('20 mm - Params.ProfileDepth')
-        if n.startswith('X_PlateNut'):delta[1].append('20 mm - Params.ProfileDepth')
+        if n.startswith(('X_WebNut','X_EndNut')):delta[1].append('Params.ProfileDepth - 20 mm')
         # Counterbores on the outer face stay at stock depth. Bolt seats remain fixed.
         for prefix,key in [('motor_M','A09'),('X_MotorBolt','X_Flange'),('YD_MotorBolt','YD_Flange')]:
             if n.startswith(prefix):
                 for i,v in motor_holes(key,center).items():delta[i].append(v)
-        if n in bolts or (not native and n.startswith(('X_PlateNut','X_EndNut','X_WebNut','Y_TopNut','Y_FootNut','X_nut','Drive_nut','Drive_washer','Rail_washer'))):
+        if n in bolts or (not native and n.startswith(('X_PlateNut','X_EndNut','X_WebNut','Y_FootNut','X_nut','Drive_nut','Drive_washer','Rail_washer'))):
             if n in bolts:col='#34475a'
             group=10 if group<2 else 11 if group<5 else 12 if group<7 else 13
         for i,terms in delta.items():move(o,i,' + '.join('('+v+')' for v in terms))

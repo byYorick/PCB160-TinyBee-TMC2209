@@ -10,7 +10,7 @@ def export_pcb160(doc,folder):
         raise ValueError('Откройте редактируемую сборку PCB160_R01.FCStd.')
     doc.recompute()
     parts={o.StepID:o for o in doc.Objects if hasattr(o,'StepID')}
-    if len(parts)!=636 or sum(hasattr(o,'StepID') for o in doc.Objects)!=636 or any(not o.isValid() for o in doc.Objects):
+    if len(parts)!=514 or sum(hasattr(o,'StepID') for o in doc.Objects)!=514 or any(not o.isValid() for o in doc.Objects):
         raise ValueError('Проверьте состав сборки и ошибки перестроения в дереве.')
     if any(len(o.Shape.Solids)!=1 or not o.Shape.isValid() for o in parts.values()):
         raise ValueError('В модели есть повреждённые или разделившиеся детали.')
@@ -24,7 +24,7 @@ def export_pcb160(doc,folder):
         if not mesh.isSolid() or mesh.countComponents()!=1:
             raise ValueError('Проверьте замкнутость сетки '+name)
         mesh.write(str(dest/(name+'.stl')))
-    # Part.export includes precisely the 636 final features, regardless of visibility.
+    # Part.export includes precisely the 514 final features, regardless of visibility.
     Part.export(list(parts.values()),str(dest/'PCB160.step'))
     t=doc.Params
     with (dest/'Params.csv').open('w',encoding='utf-8-sig',newline='') as f:

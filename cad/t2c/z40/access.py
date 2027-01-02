@@ -39,11 +39,9 @@ for n in A:
     if n.startswith('X_CoverBolt_'):
         side=n.split('_')[2]
         check(n,'x',int(side),2.5,lambda k:k.startswith(('X_Lid_'+side,'X_Housing_'+side,'X_Tr8')))
-    if n.startswith('X_PlateBolt_'):check(n,'y',-1,2.5,lambda k:k.startswith(('X_Strip','X_2040')))
-    if n.startswith('Y_TopBolt_'):check(n,'z',1,2.5,lambda k:k.startswith(('Y_Top','Profile_')))
+    if n.startswith('X_M3_'):check(n,'y',-1,2.5,pre)
     if n.startswith('Y_PadBolt_'):check(n,'z',-1,4,lambda k:k.startswith(('Y_Riser','Profile_')))
     if n.startswith('X_LowM5_'):check(n,'y',1,3,pre)
-    if n.startswith('X_M3_'):check(n,'y',-1,2.5,pre)
     if n.startswith('YD_Anchor_'):check(n,'z',1,4,lambda k:pre(k) and not k.startswith('X_'))
     if n.startswith('YD_NutBolt_'):check(n,'z',1,3,lambda k:k in ('Table_215x210','YD_Nut'))
     if n.startswith('YD_MotorBolt_'):check(n,'y',-1,2.5,lambda k:k.startswith(('YD_Flange','YD_Motor','YD_Pilot','YD_Shaft')))
@@ -53,7 +51,7 @@ for n in A:
     if n.startswith('Rail_bolt_'):check(n,'z',-1,4,pre)
     if n.startswith('Y_M3_'):check(n,'z',1,2.5,lambda k:pre(k) and not k.startswith('X_'))
 print('Straight 120 mm hex shaft, across corners plus 0.3 mm on diameter:',checks,'positions. Conflicts:',bad,flush=True)
-assert checks==223 and not bad
+assert checks==171 and not bad
 tested=0;shaft_checks=0
 for n,c in A.items():
     if g[n]!='Y':continue
@@ -67,7 +65,7 @@ for n,c in A.items():
                     assert vol(moved,A[key])<.0001 and abs(moved.distance_to(A[key])-.025)<.0001
                     shaft_checks+=1
                 continue
-            if key.startswith(('YD_','Drive_','Y_Riser_','Y_Top','Y_FootNut_','Profile_','Y_PadBolt_','Rail_bolt_','X_2040_','X_Web','X_Cheek','X_Foot')) and overlap(a,BB[key]):
+            if key.startswith(('YD_','Drive_','Y_Riser_','Y_FootNut_','Profile_','Y_PadBolt_','Rail_bolt_','X_2040_','X_Web','X_Cheek','X_Foot')) and overlap(a,BB[key]):
                 sweep=b.Pos(*a.mean(axis=0))*b.Box(*(a[1]-a[0]))
                 assert vol(sweep,A[key])<.0001,(n,key)
             tested+=1

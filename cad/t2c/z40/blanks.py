@@ -15,7 +15,7 @@ groups=[
 ('A03',al,(100,100,12),'Плита','Каретки Z, гайка и хомут'),
 ('XN','Бронза антифрикционная',(30,40,30),'Полоса','30×38×24, Tr8×2 по X и четыре М4 с передней стороны'),
 ('A09',al,(80,50,8),'Плита','Цековки М3 снизу, М4 сверху'),
-('A02L A02R',al,(30,20,220),'Полоса','Торцевать до 214. Проверить обе опорные поверхности в паре'),
+('A02L A02R',al,(40,20,214),'Профиль 2040','Паз 6. Рельс по центру грани 40. Торцевать до 214'),
 ('A04_179 A04_265',al,(30,10,35),'Полоса','Торцевать до 30, проход Ø12, две резьбы M4'),
 ('A05 A06',al,(60,30,100),'Полоса','До 92×60×29,5 каждую. Общая расточка Ø52 с прокладкой 1'),
 ('A07',al,(30,16,35),'Полоса','Торцевать до 30. Расточить под парные подшипники'),
@@ -47,19 +47,19 @@ def rail_bar(key,x0):
         y=float(v)-55 if ax=='z' else ''
         side='Верх' if ax=='z' else ('Тыл' if k=='M4 tap' else 'Под рельсом')
         depth=float(end)-float(start)
-        desc='М'+d if 'tap' in k else 'Ø3,4 сквозное, цековка Ø6 на 6,2'
-        if cd:assert min(x,30-x)-float(cd)/2>=2.5
+        desc=('М'+d if 'tap' in k else 'Ø'+d)
+        if cd:assert min(x,40-x)-float(cd)/2>=2.5
         a.append([side,x,y,z,desc,depth])
     return a
-rows=rail_bar('A02L',-47)
-assert rows==rail_bar('A02R',17) and len(rows)==21
+rows=rail_bar('A02L',-52)
+assert rows==rail_bar('A02R',12) and len(rows)==14
 assert [r[3] for r in rows if r[4]=='М3']==list(range(21,172,25))
-assert [r[2] for r in rows if r[0]=='Верх']==[5,15]
+assert [r[2] for r in rows if r[0]=='Верх']==[10]
 with (O/'A02.csv').open('w',encoding='utf-8-sig',newline='') as f:
     w=csv.writer(f,delimiter=';',lineterminator='\n')
     w.writerow(['Сторона','X от левой грани','Y от плоскости рельса','Z от низа','Тип','Глубина CAD, мм'])
     w.writerows(rows)
-print('A02L/R identical local hole patterns, 21 positions each. Edge at counterbore 2.5 mm.')
+print('A02L/R identical local hole patterns, 14 positions each. Profile 40×20.')
 cad=Counter(m[1].replace('x','×') for n in parts if (m:=re.search(r'_(M[345]x\d+)_',n)))
 bom=Counter()
 for r in read(D/'BOM.csv'):
@@ -86,21 +86,21 @@ def rect(x,y,w,h):
 def dot(x,y,r,color,fill='white'):
     ax.add_patch(Circle((x,y),r,facecolor=fill,edgecolor=color,lw=1.45))
 label(0,139,'PCB160    /    Z40      •      A02 L + R',teal,14,True)
-label(0,125,'Проставки рельсов из полосы 30 × 20 мм',ink,22,True)
+label(0,125,'Профили рельсов 2040, 40 × 20 мм',ink,22,True)
 label(0,113,'Две одинаковые детали. Длина после торцевания 214 мм. Все размеры в мм.',ink,12)
-label(0,100,'Вид со стороны рельса    ·    7 резьб М3 и 8 отверстий под винты М3',teal,12,True)
-rect(0,59,214,30)
+label(0,100,'Вид со стороны рельса    ·    7 резьб М3 по центру грани 40',teal,12,True)
+rect(0,59,214,40)
 edge(0,214,53,'214')
-ax.plot([0,214],[74,74],ls='--',color=teal,lw=.7)
-label(0,45,'Отверстия с тыла    ·    4 резьбы M4 в проекции на тот же вид',orange,12,True)
-rect(0,6,214,30)
-ax.plot([0,214],[21,21],ls='--',color=orange,lw=.7)
+ax.plot([0,214],[79,79],ls='--',color=teal,lw=.7)
+label(0,45,'Отверстия с тыла    ·    6 резьб M4 по центру грани 40',orange,12,True)
+rect(0,6,214,40)
+ax.plot([0,214],[26,26],ls='--',color=orange,lw=.7)
 label(243,100,'Верхний торец',teal,12,True)
-rect(247,64,45,30)
+rect(247,64,45,40)
 label(269.5,58,'Сторона рельса',teal,9,False,'center')
-label(269.5,48,'2 резьбы M4',ink,11,True,'center')
-label(269.5,40,'X = 15',ink,10,False,'center')
-label(269.5,33,'Y = 5 и 15',ink,10,False,'center')
+label(269.5,48,'1 резьба M5',ink,11,True,'center')
+label(269.5,40,'X = 20',ink,10,False,'center')
+label(269.5,33,'Y = 10',ink,10,False,'center')
 for side,x,y,z,k,d in rows:
     if side=='Верх':dot(247+1.5*x,64+1.5*y,3,blue,blue)
     elif side=='Тыл':
@@ -113,10 +113,10 @@ for side,x,y,z,k,d in rows:
         dot(z,59+x,3,teal)
         dot(z,59+x,1.7,ink)
         if x<10:label(z,93,str(int(z)),teal,9,True,'center')
-for y in [74,21]:
+for y in [79,26]:
     label(-2,y,'0',ink,10,False,'right')
     label(217,y,'Z →',ink,11,True)
 label(0,-4,'На обоих длинных видах нижний торец детали слева. X направлен вниз, Z вправо.',ink,11)
-label(0,-13,'Отверстия Ø3,4 с цековками Ø6 глубиной 6,2 на X = 5,5 и 24,5. Резьбы по центру на X = 15.',ink,11)
-label(0,-22,'Глубины и координаты приведены в A02.csv. Перед обработкой сверить базирование и реальный рельс.',teal,10)
+label(0,-13,'Резьбы M3 рельса и M4 плит стоят по центру грани 40, вне пазов ±10. Торец: M5 в центре.',ink,11)
+label(0,-22,'Глубины и координаты приведены в A02.csv. Перед обработкой сверить базирование и реальный профиль.',teal,10)
 fig.savefig(O/'A02.png',dpi=150)

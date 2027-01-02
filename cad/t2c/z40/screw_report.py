@@ -9,7 +9,7 @@ def write(p,data):
 joints=read('Fasteners.csv')[1:]
 tips=read('tips.csv')
 groups=list(dict.fromkeys(r[0] for r in tips))
-assert len(groups)==len(joints)==37 and len(tips)==355
+assert len(groups)==len(joints)==34 and len(tips)==289
 def fmt(x):return ('%g'%round(x,4)).replace('.',',')
 def assess(room):
     if room<=1e-6:return 'Упор'
@@ -18,7 +18,7 @@ def assess(room):
 def category(prefix):
     if prefix in ('M3_carriages','X_M3x','truck_M'):return 'Каретка'
     if prefix in ('X_MotorBolt_','YD_MotorBolt_','motor_M'):return 'Двигатель'
-    if prefix in ('X_ExtBolt_','Y_PadBolt_','X_EndM5_','X_LowM5_','X_PlateBolt_','Y_TopBolt_'):return 'Паз'
+    if prefix in ('X_ExtBolt_','Y_PadBolt_','X_EndM5_','X_LowM5_','X_PlateBolt_'):return 'Паз'
     if prefix in ('X_M3_','Y_M3_','rail_M'):return 'Рельс'
     return 'Прочее'
 summary=[['Ось','Соединение','Шт','Стандарт','Покупка','Длина в сборке, мм','Запас CAD, мм','Покупка +1 мм','Покупка +2 мм','Контроль','Цековка','Заход в сборке']]
@@ -41,14 +41,14 @@ for i,(prefix,row) in enumerate(zip(groups,joints)):
         detail.append([axis+' · '+name,n,j,*[fmt(float(b)) for b in (x,y,z,L)],distance(float(v)),h or '—',*[assess(float(v)+fitted-stock-e) for e in [1,2]]])
     # Clamp allowance to scanned range. Never extrapolate beyond 3 mm.
     pack={'M3_carriages':8.7,'X_M3x':6.8,'truck_M':8.8,'X_MotorBolt_':4.8,'YD_MotorBolt_':4.8,'motor_M':4.8,
-          'X_ExtBolt_':19.4,'Y_PadBolt_':6.4,'X_EndM5_':6.4,'X_LowM5_':4.4,'X_PlateBolt_':4.8,'Y_TopBolt_':4.8,
+          'X_ExtBolt_':19.4,'Y_PadBolt_':6.4,'X_EndM5_':6.4,'X_LowM5_':4.4,'X_PlateBolt_':4.8,
           'X_M3_':4.5,'Y_M3_':4.5,'rail_M':3.5}.get(prefix)
     dataset.append(dict(axis=axis,name=name,n=int(cnt),iso=iso,size=size,seat=seat,engage=engage,stock=stock,fitted=fitted,gap=gap,kind=kind,risk=risk,pack=pack))
 for i in [-2,-1]:
     counts=collections.Counter(r[i] for r in detail[1:])
     print('Purchased screw +',i+3,'mm:',dict(counts))
-    assert counts == (collections.Counter({'Есть запас':307,'Упор':48}) if i==-2 else
-                      collections.Counter({'Есть запас':241,'Упор':106,'Менее 0,5':8}))
+    assert counts == (collections.Counter({'Есть запас':241,'Упор':48}) if i==-2 else
+                      collections.Counter({'Есть запас':179,'Упор':102,'Менее 0,5':8}))
 write('Screw_limits.csv',summary)
 write('Screw_positions.csv',detail)
 template=(O.parent/'screws.html').read_text()

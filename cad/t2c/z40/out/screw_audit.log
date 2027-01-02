@@ -1,7 +1,5 @@
-X_PlateBolt_ 28 {(2.6, 'X'): 28}
-Y_TopBolt_ 24 {(2.6, 'Profile'): 24}
 Y_PadBolt_ 20 {(1.5673, 'Profile'): 20}
-X_ExtBolt_ 4 {(1.5673, 'X'): 4}
+X_ExtBolt_ 4 {(3.0, ''): 4}
 X_CoverBolt_ 8 {(2.5, 'X'): 8}
 X_HousingBolt_ 8 {(3.0, ''): 8}
 X_MotorBolt_ 4 {(2.3, 'X'): 4}
@@ -22,7 +20,7 @@ YD_LinkBolt_ 4 {(3.0, ''): 4}
 YD_Anchor_ 4 {(3.0, ''): 4}
 Bolt_M6x90_ 6 {(3.0, ''): 6}
 X_M3x 16 {(0.5, 'X'): 16}
-bar_M 16 {(3.0, ''): 16}
+tie_M 12 {(3.0, ''): 12}
 rail_M 14 {(3.0, ''): 14}
 truck_M 16 {(0.5, 'MGN12H'): 16}
 lid_M 4 {(3.0, ''): 4}
@@ -30,12 +28,11 @@ motor_M 4 {(2.8, 'NEMA17'): 4}
 nut_M 4 {(2.6, 'N01'): 4}
 stop_M 4 {(2.5, 'A04'): 4}
 support_M 4 {(3.0, ''): 4}
-bridge_M 4 {(3.0, ''): 4}
+bridge_M 2 {(2.5, 'A02L'): 1, (2.5, 'A02R'): 1}
 mount_M 4 {(3.0, ''): 4}
 cap_M 4 {(3.0, ''): 4}
-tie_M 8 {(3.0, ''): 8}
 travelnut_ 4 {(3.0, ''): 4}
-All 355 directions verified. No crossing extra tips or moving obstacles.
+All 289 directions verified. No crossing extra tips or moving obstacles.
 X_Tr8 drive end vs motor shaft, nominal and +1/+2 mm: 3.0 2.0 1.0
 YD_Tr8 drive end vs motor shaft, nominal and +1/+2 mm: 3.0 2.0 1.0
 TR8x2 drive end vs motor shaft, nominal and +1/+2 mm: 3.0 2.0 1.0

@@ -46,10 +46,25 @@ def screw(prefix,axis,u,v,under,sgn,d,L,grp,moving=False):
     put(f'{prefix}_M{d}x{L}_{len(P):03d}',head.fuse(rod),'dark',grp,moving)
 def ring(a,e,od,id):
     return z(0,59,a,e,od)-z(0,59,a-1,e+1,id)
+SLOT=[(-3,1),(3,1),(3,-2.2),(5,-2.2),(5,-4),(2,-7.8),(-2,-7.8),(-5,-4),(-5,-2.2),(-3,-2.2)]
+def z2040(xc,z0,length):
+    """Slot-6 2040 standing on end. 40 mm along X, 20 mm along Y, length along Z."""
+    zc=z0+length/2
+    part=block(xc,65,zc,40,20,length)
+    def cut(pts):
+        return b.Pos(0,0,zc)*b.extrude(b.Plane.XY*b.Polygon(*pts,align=None),amount=length/2+1,both=True)
+    for s in (-1,1):
+        part-=cut([(xc+s*(20+v),65+u) for u,v in SLOT])
+        for a in (-10,10):
+            part-=cut([(xc+a+u,65+s*(10+v)) for u,v in SLOT])
+        part-=cyl('z',xc+10*s,65,zc,4.2,length+2)
+    return part
 def generate():
     P.clear();H.clear();custom.clear()
     # rear face of X truck at Y85. Hole groups on the four X trucks.
-    # Two equal blanks joined by both continuous Z rail bars. The nut sits on the upper plate.
+    # A01 and A12 stay one-piece plates. A12 keeps the 10 mm thickness and the
+    # 100 mm envelope so the upper X trucks, XN, A07 and the sensor keep their seats.
+    # Both plates join two 40×20 profiles that carry the Z rails on the 40 mm face.
     rear={-1:block(0,80,180,100,10,100),1:block(0,80,282,100,10,100)}
     ids={-1:'A01',1:'A12'}
     def level(h):return 1 if h>231 else -1
@@ -68,15 +83,12 @@ def generate():
                 screw('X','y',xc,ht,78.2,1,3,10,'back')
     for s,k in [(-1,'L'),(1,'R')]:
         xc=32*s
-        bar=block(xc,65,233,30,20,214)
+        bar=z2040(xc,126,214)
+        # Inner relief keeps 3 mm to N01, A04, A07 and the Ø5 Hall bodies at X = 10.
+        bar-=block(s*15,65,237,7,22,164)
         rail=block(xc,51,222,12,8,175)
-        for ht in (181,212,262,302):
-            for xx in (xc-9.5,xc+9.5):
-                bar-=hole('A02'+k,'y',xx,ht,55,75,3.4,'M3',(55,61.2,6))
-                rear[level(ht)]-=hole(ids[level(ht)],'y',xx,ht,75,85,3,'M3 tap')
-                screw('bar','y',xx,ht,61.2,1,3,20,'bars')
-        # Bolts enter from +Y, outside the two X guides.
-        for sign,heights in [(-1,(140,160)),(1,(252,315))]:
+        # Plate screws tap the 40 mm back face on the rail centre, clear of the ±10 slots.
+        for sign,heights in [(-1,(140,160,185)),(1,(255,285,315))]:
             for ht in heights:
                 bar-=hole('A02'+k,'y',xc,ht,61,75,4,'M4 tap')
                 rear[sign]-=hole(ids[sign],'y',xc,ht,75,85,4.5,'tie M4',(80.5,85,8))
@@ -85,8 +97,7 @@ def generate():
             bar-=hole('A02'+k,'y',xc,ht,55,68,3,'M3 tap')
             rail-=cyl('y',xc,51,ht,3.5,10).fuse(cyl('y',xc,49,ht,6,5))
             screw('rail','y',xc,ht,51.5,1,3,12,'rails')
-        for yy in (60,70):
-            bar-=hole('A02'+k,'z',xc,yy,324,340,4,'M4 tap')
+        bar-=hole('A02'+k,'z',xc,65,324,340,5,'M5 tap')
         put('A02'+k,bar,'edge','bars',made=True)
         put('MGN12_'+k,rail,'rail','rails')
     # One-piece slider and split spindle mount
@@ -172,9 +183,8 @@ def generate():
     bridge=block(0,59,344,80,50,8)
     bridge-=hole('A09','z',0,59,340,348,23,'pilot')
     for s in (-1,1):
-        for yy in (60,70):
-            bridge-=hole('A09','z',s*32,yy,340,348,4.5,'tower M4',(343.5,348,8))
-            screw('bridge','z',s*32,yy,343.5,-1,4,16,'bridge')
+        bridge-=hole('A09','z',s*32,65,340,348,5.5,'tower M5',(342.5,348,10))
+        screw('bridge','z',s*32,65,342.5,-1,5,16,'bridge')
     motor=block(0,59,368,42.3,42.3,40,4)
     for x in (-15.5,15.5):
         for y in (43.5,74.5):
