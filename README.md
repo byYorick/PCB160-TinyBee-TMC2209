@@ -4,6 +4,8 @@
 
 [Аудит модели и проверка перед изготовлением](reports/audit.md) · [Сводная спецификация](bom/parts.csv) · [Проверка FreeCAD](cad/freecad/check.log)
 
+**E-Stop в версии CYD** · [Монтаж на верхней грани TinyBee](cad/cyd/README.md#e-stop-на-верхнем-ребре) · [Основание без старого отверстия](cad/cyd/out/STL/05_Base_CYD.stl) · [Лоток](cad/cyd/out/STL/04_TinyBee_Tray_CYD.stl)
+
 **Сенсорный экран CYD 2,8″** · [Выбор и монтаж](cad/cyd/README.md) · [Станок с пультом в FreeCAD](cad/cyd/out/PCB160_With_CYD.FCStd) · [Печать](cad/cyd/out/STL)
 
 **Блок управления на левой стойке** · [Станок с TinyBee в FreeCAD](cad/tinybee/out/PCB160_With_TinyBee.FCStd) · [Корпус и охлаждение](cad/tinybee/README.md) · [Шаблон для примерки](cad/tinybee/out/STL/00_Fit.stl) · [Крепёж блока](cad/tinybee/BOM.csv)

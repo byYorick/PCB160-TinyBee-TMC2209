@@ -1,5 +1,9 @@
-Original tray change: two through bores only, volume mm3 106.362
+Tray CYD: two Ø4.6 in front and Ø22.5 in top wall, E-stop centre -245.0 -26.0 148.0
+Base: former Ø22.5 and Ø34 recess removed, restored cm3 38.78
 41 valid new bodies, replacement tray True
+E-stop internal and external exact checks 12 5
+Access Ø80 above collar for 120 mm, 5 mm nominal head stroke OK
+Terminal space 22 x 18 x 22 mm below contact block clear
 Exact checks, no overlaps inside module 140
 Exact checks vs machine + TinyBee 20
 XZ 150 swept X separation mm 39.3 X_block_-32_212
@@ -9,5 +13,7 @@ USB plug clearance intersections tested 4
 01_Panel closed, 1 component, mm 108.0 68.0 25.0 solid cm3 49.01
 02_Bezel closed, 1 component, mm 108.0 68.0 2.4 solid cm3 9.32
 03_Wedge closed, 1 component, mm 48.0 49.86 42.0 solid cm3 50.43
-04_TinyBee_Tray_CYD closed, 1 component, mm 170.0 128.0 64.0 solid cm3 211.48
+04_TinyBee_Tray_CYD closed, 1 component, mm 170.0 128.0 64.0 solid cm3 210.21
+05_Base_CYD closed, 1 component, mm 280.0 280.0 46.0 solid cm3 2511.35
 STEP readback OK 41
+E-stop STEP readback OK 10

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <title>PCB160 • E-STOP • Верх лотка TinyBee, шаблон 1:1</title>
+  <rect width="210" height="297" fill="white"/>
+  <g font-family="DejaVu Sans,sans-serif" fill="#162f3d">
+    <text x="20" y="23" font-size="7" font-weight="bold">PCB160   /   E-STOP</text>
+    <text x="20" y="33" font-size="4">Верхняя грань лотка TinyBee • вид сверху • мм</text>
+    <g transform="translate(30 55)">
+      <g text-anchor="middle" font-size="3.6">
+        <text x="32" y="-4">Задняя стенка</text>
+        <text x="32" y="177">Передняя стенка • экран CYD</text>
+        <text transform="translate(-5 85) rotate(-90)">Стык крышки с лотком</text>
+        <text transform="translate(71 85) rotate(-90)">К левой стойке</text>
+      </g>
+      <g stroke="#132d38" stroke-width=".28" fill="none">
+        <rect width="64" height="170"/>
+        <circle cx="25" cy="136" r="11.25"/>
+        <path d="M10 136h30 M25 121v30" stroke-width=".16"/>
+        <circle cx="25" cy="136" r=".55"/>
+        <path d="M0 114h25 M0 112v4 M25 112v4 M25 117v2 M50 136v34 M48 136h4 M48 170h4 M42 136h5"/>
+      </g>
+      <g font-size="4">
+        <text x="12.5" y="111" text-anchor="middle">25</text>
+        <text x="52" y="155">34</text>
+        <text x="25" y="98" text-anchor="middle" font-weight="bold">Ø22,5</text>
+      </g>
+    </g>
+    <g transform="translate(111 63)" font-size="3.7">
+      <text font-weight="bold" font-size="4.3">Перед сверлением</text>
+      <text y="10">1. Распечатайте на A4 при 100%.</text>
+      <text y="17">Проверьте контрольные 50 мм.</text>
+      <text y="30">2. Обесточьте станок, снимите</text>
+      <text y="37">лоток и выньте электронику.</text>
+      <text y="50">3. Вырежьте контур 64 × 170.</text>
+      <text y="57">Совместите край со стыком</text>
+      <text y="64">крышки, низ — с передней стенкой.</text>
+      <text y="77">4. Перенесите центр отверстия.</text>
+      <text y="84">Перед резкой сверьте диаметр,</text>
+      <text y="91">паз и глубину с паспортом кнопки.</text>
+      <path d="M0 125h50 M0 122v6 M50 122v6" stroke="#162f3d" stroke-width=".35"/>
+      <text x="25" y="135" text-anchor="middle">50 мм</text>
+    </g>
+    <text x="20" y="253" font-size="4">Отсчёт от передней стенки корпуса TinyBee и стыка с крышкой.</text>
+    <text x="20" y="261" font-size="4">Выступы экрана, фильтра и головок винтов в размер не входят.</text>
+  </g>
+</svg>

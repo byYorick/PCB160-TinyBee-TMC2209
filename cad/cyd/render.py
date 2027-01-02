@@ -47,6 +47,7 @@ def data(name):
 if full:
     for row in data('machine'):mesh(*row)
 if mode!='parts':
+    for row in data('stop'):mesh(*row)
     for row in data('controls'):
         if not full and ('Post_' in row[0] or row[0].startswith(('04_','05_','06_','07_'))):continue
         mesh(*row)
@@ -98,7 +99,7 @@ for i,t in enumerate(['ПУЛЬТ','ФАЙЛЫ','МЕНЮ']):
     text(t,x,-16.2,w0+.05,3.6)
 if full:eye,at,width,w,h=(-800,-1300,810),(0,14,147),724,1500,1250
 elif mode=='parts':eye,at,width,w,h=(205,-430,460),(-238,-135,107),239,1390,1010
-else:eye,at,width,w,h=(-507,-523,339),(-238,-23,88),285,1400,1050
+else:eye,at,width,w,h=(-507,-523,339),(-238,-23,94),310,1400,1050
 sc.render.resolution_x=w
 sc.render.resolution_y=h
 bpy.ops.mesh.primitive_plane_add(size=9000,location=(0,0,-52.1))

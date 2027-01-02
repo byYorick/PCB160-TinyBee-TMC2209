@@ -2,6 +2,7 @@
 from pathlib import Path
 import math, gzip, json, itertools
 import FreeCAD as App, Part, MeshPart
+import estop as es
 V=App.Vector
 Z=V(0,0,1)
 D=Path(__file__).resolve().parent
@@ -103,20 +104,33 @@ gauge=cut(box(-44,-26,0,88,52,2,4),box(-35,-18,-1,70,36,4,2))
 gauge=fuse(gauge,*[cyl(x,y,1,7,7) for x,y in pcb])
 gauge=cut(gauge,*[cyl(x,y,1.5,3.2,8) for x,y in pcb])
 prints['00_Fit_CYD']=(gauge,0)
-# Original files are read-only inputs. Only the tray gets a new hole pair.
+# Original files remain read-only. Move one physical button, eliminate both old cuts.
 src=App.openDocument(str(tiny/'PCB160_With_TinyBee.FCStd'))
 src.recompute()
 context={o.StepID:o.Shape.copy() for o in src.Objects if hasattr(o,'StepID')}
 colors={o.StepID:o.Tint for o in src.Objects if hasattr(o,'StepID')}
 ctrl={o.Label:o.Shape.copy() for o in src.TinyBee.Group}
 assert len(context)==636 and len(ctrl)==86
+oldbase=context['01_Base']
+base=es.omit_old_bores(src)
+context['01_Base']=base
+nominal=cut(base,cyl(117,-100,-31,22.5,48),cyl(117,-100,-31,34,42))
+print("Volumes",base.Volume,oldbase.Volume,nominal.Volume)
+assert abs(nominal.Volume-oldbase.Volume)<.05 and base.Volume>oldbase.Volume+38000
+prints['05_Base_CYD']=(base,0)
+stop=es.make_stop(context.pop('Button'),context.pop('Stem'))
+context.pop('Ring')
 App.closeDocument(src.Name)
 old=ctrl['01_Tray']
 tray=cut(old,*[move(cyl(x,y,-1,4.6,6),wall) for x,y in back])
 assert abs((old.Volume-tray.Volume)-2*math.pi*2.3**2*3.2)<.01
+prior=tray
+tray=tray.cut(es.cylinder(143,11.25,8)).removeSplitter()
+assert abs(prior.Volume-tray.Volume-math.pi*11.25**2*3.2)<.01
 prints['04_TinyBee_Tray_CYD']=(move(tray,control.inverse()),0)
 ctrl['01_Tray']=tray
-report('Original tray change: two through bores only, volume mm3',round(old.Volume-tray.Volume,3))
+report('Tray CYD: two Ø4.6 in front and Ø22.5 in top wall, E-stop centre',es.X,es.Y,es.Z)
+report('Base: former Ø22.5 and Ø34 recess removed, restored cm3',round((base.Volume-oldbase.Volume)/1000,2))
 for n,(s,c) in parts.items():
     assert s.isValid() and len(s.Solids)==1,n
 report(len(parts),'valid new bodies, replacement tray',tray.isValid())
@@ -129,6 +143,20 @@ def verify(pairs):
         assert vol<.0001,(n,m,vol)
     return num
 shapes={n:s for n,(s,c) in parts.items()}
+stops={n:s for n,(s,c) in stop.items()}
+assert all(s.isValid() and len(s.Solids)==1 for s in stops.values())
+allothers={**context,**ctrl,**shapes}
+report('E-stop internal and external exact checks',verify(itertools.combinations(stops.items(),2)),verify(itertools.product(stops.items(),allothers.items())))
+access=es.cylinder(154,40,120)
+verify(itertools.product([('Access',access)],allothers.items()))
+pressed=stops['Button'].copy()
+pressed.translate(V(0,0,-5))
+verify(itertools.product([('Pressed',pressed)],{**allothers,**{n:s for n,s in stops.items() if n not in ('Button','Stem')}}.items()))
+report('Access Ø80 above collar for 120 mm, 5 mm nominal head stroke OK')
+# Check wire exit under the contact block, outside PCB and CYD screw envelopes.
+exitspace=box(es.X-11,es.Y-9,85,22,18,22)
+verify(itertools.product([('Terminals',exitspace)],allothers.items()))
+report('Terminal space 22 x 18 x 22 mm below contact block clear')
 report('Exact checks, no overlaps inside module',verify(itertools.combinations(shapes.items(),2)))
 report('Exact checks vs machine + TinyBee',verify(itertools.product(shapes.items(),{**context,**ctrl}.items())))
 # Check swept X limits regardless of Y and Z. Uses native FreeCAD motion expressions.
@@ -139,7 +167,7 @@ ys={a[0] for a in json.load(gzip.open(D.parent/'t2c/z40/out/2040/scene.json.gz')
 right=max(s.optimalBoundingBox(False).XMax for s in shapes.values())
 for names,motion,label in [(xs,90,'XZ'),(ys,0,'Y')]:
     x,n=min((context[k].optimalBoundingBox(False).XMin-motion,k) for k in names)
-    assert x>right
+    assert x>max(right,es.X+40)
     report(label,len(names),'swept X separation mm',round(x-right,3),n)
 plug=move(box(-85,-17,9,40,34,13),panel)
 report('USB plug clearance intersections tested',verify(itertools.product([('Plug',plug)],{**shapes,**ctrl,**context}.items())))
@@ -159,8 +187,15 @@ step.write_bytes(b'\n'.join(l.rstrip() for l in step.read_bytes().splitlines())+
 test=Part.read(str(step))
 assert len(test.Solids)==len(parts) and test.isValid()
 report('STEP readback OK',len(test.Solids))
+case=Part.makeCompound([tray,ctrl['02_Lid'],*stops.values()])
+file=O/'EStop.step'
+case.exportStep(str(file))
+file.write_bytes(b'\n'.join(l.rstrip() for l in file.read_bytes().splitlines())+b'\n')
+backread=Part.read(str(file))
+assert len(backread.Solids)==10 and backread.isValid()
+report('E-stop STEP readback OK',len(backread.Solids))
 d=App.newDocument('PCB160_CYD')
-for n,(s,c) in {**parts,'04_TinyBee_Tray_CYD':(tray,teal)}.items():
+for n,(s,c) in {**parts,**stop,'04_TinyBee_Tray_CYD':(tray,teal)}.items():
     o=d.addObject('Part::Feature','Item')
     o.Label=n
     o.Shape=s
@@ -178,7 +213,8 @@ def meshes(name,objects):
             json.dump([n,c,[[round(x,4) for x in v] for v in vs],fs],f,separators=(',',':'))
         f.write(']')
 meshes('panel',parts)
+meshes('stop',stop)
 source=App.openDocument(str(tiny/'PCB160_TinyBee.FCStd'))
 tints={o.ModuleID:o.Tint for o in source.Objects if hasattr(o,'ModuleID')}
 meshes('controls',{n:(s,tints[n]) for n,s in ctrl.items()})
-if not (O/'machine.json.gz').exists():meshes('machine',{n:(s,colors[n]) for n,s in context.items()})
+meshes('machine',{n:(s,colors[n]) for n,s in context.items()})
